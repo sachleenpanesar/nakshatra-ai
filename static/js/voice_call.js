@@ -169,7 +169,6 @@ function listenNextTurn() {
             const lbl = lang === "Hindi" ? "आप:" : "You:";
             document.getElementById("callTranscriptBox").innerHTML = '<strong style="color:#fde68a;">' + lbl + '</strong> ' + live;
             clearTimeout(silenceTimer);
-            // Wait 1.8 seconds of silence after your last word so you can speak long, multi-part sentences
             silenceTimer = setTimeout(submitFullQuestion, 1800);
         }
     };
@@ -187,11 +186,8 @@ function listenNextTurn() {
         isListening = false;
         if (!callActive || callMuted || isSpeaking || submitted) return;
         const spoken = (finalSpoken + " " + lastInterim).trim();
-        if (spoken) {
-            submitFullQuestion();
-        } else {
-            setTimeout(listenNextTurn, 400);
-        }
+        if (spoken) submitFullQuestion();
+        else setTimeout(listenNextTurn, 400);
     };
 
     try { rec.start(); } catch (e) { isListening = false; setTimeout(listenNextTurn, 650); }
@@ -253,4 +249,5 @@ stopMicHard();
 const modal = document.getElementById("aiCallModal");
 if (modal) modal.style.display = "none";
 }
+
 
