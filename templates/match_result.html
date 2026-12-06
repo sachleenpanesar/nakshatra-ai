@@ -93,11 +93,4 @@
             <textarea id="matchSummaryData" style="display:none;">Boy: {{ boy_name }} ({{ match.boy.rashi_name }}, {{ match.boy.nakshatra }}, Gana: {{ match.boy.gana }}, Yoni: {{ match.boy.yoni }}, Nadi: {{ match.boy.nadi }}, Manglik: {{ match.boy.manglik }}). Girl: {{ girl_name }} ({{ match.girl.rashi_name }}, {{ match.girl.nakshatra }}, Gana: {{ match.girl.gana }}, Yoni: {{ match.girl.yoni }}, Nadi: {{ match.girl.nadi }}, Manglik: {{ match.girl.manglik }}). Total Gun Milan: {{ match.total }}/36. Scores: {{ match.scores }}. Nadi Status: {{ match.nadi_status }}. Bhakoot Status: {{ match.bhakoot_status }}. Manglik Status: {{ match.manglik_dosha }}.</textarea>
         </div>
 
-        <div class="action-buttons">
-            <a href="{{ url_for('compatibility') }}" class="btn btn-outline">Compare Another Pair</a>
-Use code with caution.
-Print Compatibility Report
-
-
-
-{% endblock %}
+        <div class="action-buttons">     <a href="{{ url_for('compatibility') }}" class="btn btn-outline">Compare Another Pair</a>     <button type="button" class="btn btn-primary" onclick="window.print()">Print Compatibility Report</button> </div> </div> </section> <script src="{{ url_for('static', filename='js/match_chat.js') }}"></script> {% endblock %}
