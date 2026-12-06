@@ -138,7 +138,7 @@
             <div id="northCharts" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px;text-align:center;">
                 <div class="planet-card">
                     <h3 style="color:#fbbf24;margin-bottom:12px;">D1 Rashi / Lagna Chart</h3>
-                    <div id="d1NorthNatal">{{ visuals.d1_north_svg | safe }}</div>
+                    <div id="d1NorthNatal"><div id="d1NorthNormal">{{ visuals.d1_north_svg | safe }}</div><div id="d1NorthGochar" style="display:none;">{{ visuals.d1_north_gochar_svg | safe }}</div></div>
                     <div id="d1NorthGochar" style="display:none;">{{ visuals.d1_north_gochar_svg | safe }}</div>
                     <small id="gocharLegendN" style="display:none;color:#34d399;margin-top:8px;">White = Natal • Green* = Live Gochar Transit</small>
                 </div>
@@ -147,7 +147,7 @@
             <div id="southCharts" style="display:none;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px;text-align:center;">
                 <div class="planet-card">
                     <h3 style="color:#fbbf24;margin-bottom:12px;">D1 Rashi / Lagna Chart</h3>
-                    <div id="d1SouthNatal">{{ visuals.d1_south_svg | safe }}</div>
+                    <div id="d1SouthNatal"><div id="d1SouthNormal">{{ visuals.d1_south_svg | safe }}</div><div id="d1SouthGochar" style="display:none;">{{ visuals.d1_south_gochar_svg | safe }}</div></div>
                     <div id="d1SouthGochar" style="display:none;">{{ visuals.d1_south_gochar_svg | safe }}</div>
                     <small id="gocharLegendS" style="display:none;color:#34d399;margin-top:8px;">White = Natal • Green* = Live Gochar Transit</small>
                 </div>
@@ -401,8 +401,13 @@ function filterSections(cat, btn) {
 let gocharVisible = false;
 function toggleGochar() {
     gocharVisible = !gocharVisible;
-    document.querySelectorAll(".gochar-label").forEach(el => {
-        el.style.display = gocharVisible ? "block" : "none";
+    ["d1North", "d1South"].forEach(prefix => {
+        const norm = document.getElementById(prefix + "Normal");
+        const goch = document.getElementById(prefix + "Gochar");
+        if (norm && goch) {
+            norm.style.display = gocharVisible ? "none" : "block";
+            goch.style.display = gocharVisible ? "block" : "none";
+        }
     });
     const btn = document.getElementById("btnGochar");
     if (btn) {
@@ -442,3 +447,4 @@ function setChartStyle(style) {
 </div>
 <script src="{{ url_for('static', filename='js/voice_call.js') }}"></script>
 {% endblock %}
+
