@@ -1,4 +1,4 @@
-"""Typed input models with validation."""
+﻿"""Typed input models with validation."""
 
 from __future__ import annotations
 
@@ -110,3 +110,4 @@ class BirthData:
             timezone=_number(data, "timezone", default=5.5),
             name=name,
         )
+
