@@ -162,7 +162,7 @@ def download_pdf():
     if assistant is not None:
         prompt = (
             "Write a concise 3-paragraph personalized Vedic horoscope reading for my PDF report covering: "
-            "(1) Core Personality & Lagna/Moon strengths, (2) Career & Financial Path, and "
+            ("(1) Core Personality & Moon Sign (Chandra Lagna) strengths (note: exact birth time was unknown, so analyze from Moon Sign, Nakshatra, and planetary signs rather than Lagna), (2) Career & Financial Path, and " if chart_data.get("_unknown_time") else "(1) Core Personality & Lagna/Moon strengths, (2) Career & Financial Path, and ")
             f"(3) Current Mahadasha/Antardasha & Saturn transit guidance (Saturn Sade Sati status is {ss_status}; "
             "do NOT say Sade Sati is active if it says Not Active). Plain text only, no markdown asterisks."
         )
@@ -196,6 +196,7 @@ def ai_chat():
     session_id()
     ctx = load_context() or {}
     return render_template("ai_chat.html", title="Cosmic Sage AI - NakshatraAI", suggestions=get_question_suggestions(ctx.get("chart"), ctx.get("predictions")), active_chart=ctx.get("chart"))
+
 
 
 

@@ -130,3 +130,4 @@ def generate_kundli_pdf(
     return buf.getvalue()
 
 
+
