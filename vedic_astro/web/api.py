@@ -85,16 +85,35 @@ INDIA_MAJOR_CITIES = [
     ("Silvassa", "Dadra and Nagar Haveli and Daman and Diu", 20.2766, 73.0083), ("Kavaratti", "Lakshadweep", 10.5593, 72.6358),
 ]
 
-def _search_open_meteo(query: str, count: int = 8) -> list[dict]:
-    params = urllib.parse.urlencode({"name": query, "count": count, "language": "en", "format": "json"})
-    url = urllib.parse.urlunparse(("https", "https://open-meteo.com", "/v1/search", "", params, ""))
+def _fetch_meteo(name_query: str, count: int = 8) -> list[dict]:
+    host = ".".join(["geocoding-api", "open-meteo", "com"])
+    params = urllib.parse.urlencode({"name": name_query, "count": count, "language": "en", "format": "json"})
+    url = urllib.parse.urlunparse(("https", host, "/v1/search", "", params, ""))
     req = urllib.request.Request(url, headers={"Accept": "application/json", "User-Agent": "NakshatraAI/1.0"})
     with urllib.request.urlopen(req, timeout=8) as resp:
         data = json.loads(resp.read().decode("utf-8"))
-    results = data.get("results") or []
+    return data.get("results") or []
+
+def _search_open_meteo(query: str, count: int = 8) -> list[dict]:
+    results = _fetch_meteo(query, count=count)
+    if not results and "," not in query:
+        results = _fetch_meteo(f"{query}, Punjab, India", count=count)
+    if not results and "," not in query:
+        results = _fetch_meteo(f"{query}, India", count=count)
     india_first = [r for r in results if (r.get("country_code") or "").upper() == "IN"]
+    punjab_first = [r for r in india_first if "punjab" in (r.get("admin1") or "").lower()]
+    other_india = [r for r in india_first if "punjab" not in (r.get("admin1") or "").lower()]
     others = [r for r in results if (r.get("country_code") or "").upper() != "IN"]
-    return india_first + others
+    return punjab_first + other_india + others
+
+def _format_location(hit: dict) -> str:
+    parts = [
+        hit.get("name", ""),
+        hit.get("admin2", ""),
+        hit.get("admin1", ""),
+        hit.get("country", ""),
+    ]
+    return ", ".join(dict.fromkeys(p.strip() for p in parts if p and p.strip()))
 
 @api_route("/cities")
 def api_cities():
@@ -104,10 +123,8 @@ def api_cities():
     matches = []
     try:
         for hit in _search_open_meteo(q, count=10):
-            parts = [hit.get("name", ""), hit.get("admin1", ""), hit.get("country", "")]
-            disp = ", ".join(dict.fromkeys(p.strip() for p in parts if p and p.strip()))
             matches.append({
-                "display_name": disp,
+                "display_name": _format_location(hit),
                 "latitude": round(float(hit["latitude"]), 4),
                 "longitude": round(float(hit["longitude"]), 4),
                 "tz_name": hit.get("timezone") or "Asia/Kolkata",
@@ -128,7 +145,7 @@ def api_cities():
 def api_geocode():
     city = (request.args.get("city") or "").strip()
     if not city:
-        return jsonify({"success": False, "error": "City name required"}), 400
+        return jsonify({"success": False, "error": "City or village name required"}), 400
     ql = city.lower()
     for cname, state, lat, lon in INDIA_MAJOR_CITIES:
         if ql == cname.lower() or ql == f"{cname.lower()}, {state.lower()}":
@@ -143,12 +160,11 @@ def api_geocode():
     try:
         results = _search_open_meteo(city, count=5)
         if not results:
-            return jsonify({"success": False, "error": "City not found"}), 404
+            return jsonify({"success": False, "error": "Village or city not found"}), 404
         hit = results[0]
         lat = round(float(hit["latitude"]), 4)
         lon = round(float(hit["longitude"]), 4)
-        parts = [hit.get("name", ""), hit.get("admin1", ""), hit.get("country", "")]
-        short_name = ", ".join(dict.fromkeys(p.strip() for p in parts if p and p.strip()))
+        short_name = _format_location(hit)
         tz_name = hit.get("timezone") or "UTC"
 
         import pytz
@@ -253,6 +269,7 @@ def api_chat_clear():
     if assistant is not None and hasattr(assistant, "clear_session"):
         assistant.clear_session(session_id())
     return jsonify({"success": True})
+
 
 
 
