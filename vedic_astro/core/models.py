@@ -105,9 +105,10 @@ class BirthData:
             hour=min(hours, 23),
             minute=minutes,
             second=seconds,
-            latitude=_number(data, "latitude"),
-            longitude=_number(data, "longitude"),
-            timezone=_number(data, "timezone", default=5.5),
+            latitude=_number(data, f"{prefix}latitude", default=_number(data, "latitude", default=28.6139)),
+            longitude=_number(data, f"{prefix}longitude", default=_number(data, "longitude", default=77.2090)),
+            timezone=_number(data, f"{prefix}timezone", default=_number(data, "timezone", default=5.5)),
             name=name,
         )
+
 
