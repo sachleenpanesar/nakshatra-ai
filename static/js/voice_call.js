@@ -61,16 +61,17 @@ function startKundliCall() {
     if (modalSel) modalSel.value = startLang;
     callActive = true; callMuted = false; callSeconds = 0; isListening = false;
     document.getElementById("callTimerText").innerText = "00:00";
-    document.getElementById("callTranscriptBox").innerHTML = startLang === "Hindi"
-        ? '<span style="color:#fde68a;">नमस्ते!</span> अपनी कुंडली के बारे में हिन्दी में प्रश्न पूछें...'
-        : '<span style="color:#fde68a;">Namaste!</span> Speak your Kundli question now...';
+    const welcomeText = startLang === "Hindi"
+        ? "नमस्ते! मैं कॉस्मिक ऋषि हूँ। अपनी कुंडली के बारे में प्रश्न पूछें।"
+        : "Namaste! I am Cosmic Sage. Ask any question about your birth chart.";
+    document.getElementById("callTranscriptBox").innerHTML = '<strong style="color:#34d399;">Cosmic Sage:</strong> ' + welcomeText;
     clearInterval(callTimer);
     callTimer = setInterval(() => {
         callSeconds++;
         document.getElementById("callTimerText").innerText =
             String(Math.floor(callSeconds / 60)).padStart(2, "0") + ":" + String(callSeconds % 60).padStart(2, "0");
     }, 1000);
-    listenNextTurn();
+    speakCallReply(welcomeText, startLang, listenNextTurn);
 }
 function listenNextTurn() {
     if (!callActive || callMuted || isListening) return;
@@ -187,3 +188,4 @@ function endKundliCall() {
     const modal = document.getElementById("aiCallModal");
     if (modal) modal.style.display = "none";
 }
+
