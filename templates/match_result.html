@@ -98,3 +98,35 @@ Print Compatibility Report
 
 
 {% endblock %}
+        <div class="form-card" style="max-width:100%;margin-bottom:28px;border-color:rgba(245,208,138,0.45) !important;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+                <h2 class="section-title" style="border:none;margin:0;padding:0;color:#fde68a;font-size:1.35rem;">Ask Cosmic Sage AI About This Match</h2>
+                <select id="matchAiLang" style="width:auto;padding:5px 12px;background:#070510;border:1px solid rgba(245,208,138,0.28);border-radius:999px;color:#f8fafc;font-size:0.82rem;">
+                    <option value="English">English</option>
+                    <option value="Hindi">हिन्दी (Hindi)</option>
+                    <option value="Polish">Polski (Polish)</option>
+                    <option value="Tamil">தமிழ் (Tamil)</option>
+                    <option value="Spanish">Español (Spanish)</option>
+                </select>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
+                <button type="button" onclick="askMatchPrompt(this.innerText)" class="quick-chip">Explain our Nadi &amp; Bhakoot score</button>
+                <button type="button" onclick="askMatchPrompt(this.innerText)" class="quick-chip">Best remedies to strengthen our match</button>
+                <button type="button" onclick="askMatchPrompt(this.innerText)" class="quick-chip">Communication &amp; family harmony advice</button>
+            </div>
+            <div id="matchAiReply" style="display:none;max-height:340px;overflow-y:auto;margin-bottom:12px;background:rgba(7,5,16,0.85);border:1px solid rgba(165,180,252,0.2);border-radius:14px;padding:16px;color:#f8fafc;line-height:1.6;font-size:0.9rem;"></div>
+            <div style="display:flex;gap:10px;align-items:center;">
+                <input type="text" id="matchAiInput" placeholder="Ask any question about this compatibility report..." onkeydown="if(event.key==='Enter'){event.preventDefault();sendMatchAi();}" style="flex:1;border-radius:999px;padding:11px 18px;">
+                <button type="button" id="matchAiBtn" onclick="sendMatchAi()" class="btn btn-primary" style="border-radius:999px;padding:10px 22px;">Ask AI</button>
+            </div>
+            <textarea id="matchSummaryData" style="display:none;">Boy: {{ boy_name }} ({{ match.boy.rashi_name }}, {{ match.boy.nakshatra }}, Gana: {{ match.boy.gana }}, Yoni: {{ match.boy.yoni }}, Nadi: {{ match.boy.nadi }}, Manglik: {{ match.boy.manglik }}). Girl: {{ girl_name }} ({{ match.girl.rashi_name }}, {{ match.girl.nakshatra }}, Gana: {{ match.girl.gana }}, Yoni: {{ match.girl.yoni }}, Nadi: {{ match.girl.nadi }}, Manglik: {{ match.girl.manglik }}). Total Gun Milan: {{ match.total }}/36. Scores: {{ match.scores }}. Nadi Status: {{ match.nadi_status }}. Bhakoot Status: {{ match.bhakoot_status }}. Manglik Status: {{ match.manglik_dosha }}.</textarea>
+        </div>
+
+        <div class="action-buttons">
+            <a href="{{ url_for('compatibility') }}" class="btn btn-outline">Compare Another Pair</a>
+            <button type="button" class="btn btn-primary" onclick="window.print()">Print Compatibility Report</button>
+        </div>
+    </div>
+</section>
+<script src="{{ url_for('static', filename='js/match_chat.js') }}"></script>
+{% endblock %}
