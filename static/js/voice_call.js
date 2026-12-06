@@ -35,25 +35,39 @@ function setCallState(text, color) {
     if (el) { el.innerText = text; el.style.color = color || "#34d399"; }
 }
 
+function ensureRecognitionInstance() {
+    if (recognition) return recognition;
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) return null;
+    recognition = new SpeechRec();
+    recognition.interimResults = true;
+    recognition.continuous = false;
+    return recognition;
+}
+
 function switchCallLanguage(newLang) {
     const pageSel = document.getElementById("inlineAiLang");
     if (pageSel) pageSel.value = newLang;
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    if (recognition) {
+        recognition.lang = LANG_LOCALES[newLang] || "en-US";
+        try { recognition.stop(); } catch (e) {}
+    }
     isListening = false;
-    if (recognition) { try { recognition.abort(); } catch (e) {} }
     if (callActive && !callMuted) {
-        document.getElementById("callTranscriptBox").innerHTML = newLang === "Hindi"
-            ? '<span style="color:#fde68a;">नमस्ते!</span> अब आप हिन्दी में प्रश्न पूछ सकते हैं...'
-            : '<span style="color:#fde68a;">Switched to ' + newLang + '.</span> Speak your question now...';
-        listenNextTurn();
+        const msg = newLang === "Hindi"
+            ? "नमस्ते! अब आप हिन्दी में प्रश्न पूछ सकते हैं।"
+            : "Switched to " + newLang + ". Ask your question now.";
+        document.getElementById("callTranscriptBox").innerHTML = '<strong style="color:#34d399;">Cosmic Sage:</strong> ' + msg;
+        setTimeout(() => listenNextTurn(), 450);
     }
 }
 
 function startKundliCall() {
     const modal = document.getElementById("aiCallModal");
     if (modal) modal.style.display = "flex";
-    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRec) { setCallState("Voice not supported in this browser (use Chrome or Edge)", "#f87171"); return; }
+    const rec = ensureRecognitionInstance();
+    if (!rec) { setCallState("Voice not supported in this browser (use Chrome or Edge)", "#f87171"); return; }
     loadAvailableVoices();
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     const startLang = getActiveCallLang();
@@ -73,21 +87,18 @@ function startKundliCall() {
     }, 1000);
     speakCallReply(welcomeText, startLang, listenNextTurn);
 }
+
 function listenNextTurn() {
     if (!callActive || callMuted || isListening) return;
-    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRec) return;
-    if (recognition) { try { recognition.abort(); } catch (e) {} }
+    const rec = ensureRecognitionInstance();
+    if (!rec) return;
     const lang = getActiveCallLang();
-    recognition = new SpeechRec();
-    recognition.lang = LANG_LOCALES[lang] || "en-US";
-    recognition.interimResults = true;
-    recognition.continuous = false;
+    rec.lang = LANG_LOCALES[lang] || "en-US";
     let finalSpoken = "";
     isListening = true;
     setCallState(lang === "Hindi" ? "सुन रही हूँ... अब हिन्दी में बोलें" : "Listening to you... Speak now", "#34d399");
 
-    recognition.onresult = (event) => {
+    rec.onresult = (event) => {
         let interim = "";
         for (let i = event.resultIndex; i < event.results.length; i++) {
             const txt = event.results[i][0].transcript;
@@ -100,20 +111,21 @@ function listenNextTurn() {
         }
     };
 
-    recognition.onerror = (ev) => {
+    rec.onerror = (ev) => {
         isListening = false;
         if (!callActive || callMuted) return;
-        if (ev.error === "not-allowed") { setCallState("Microphone blocked in browser", "#f87171"); return; }
+        if (ev.error === "not-allowed") { setCallState("Microphone blocked - allow mic in browser bar", "#f87171"); return; }
         setTimeout(listenNextTurn, 700);
     };
 
-    recognition.onend = async () => {
+    rec.onend = async () => {
         isListening = false;
         if (!callActive || callMuted) return;
         const spoken = finalSpoken.trim();
-        if (!spoken) { setTimeout(listenNextTurn, 400); return; }
-        setCallState(lang === "Hindi" ? "कुंडली का विश्लेषण हो रहा है..." : "Cosmic Sage is analyzing chart...", "#fbbf24");
-        const hint = lang === "Hindi"
+        if (!spoken) { setTimeout(listenNextTurn, 450); return; }
+        const activeLang = getActiveCallLang();
+        setCallState(activeLang === "Hindi" ? "कुंडली का विश्लेषण हो रहा है..." : "Cosmic Sage is analyzing chart...", "#fbbf24");
+        const hint = activeLang === "Hindi"
             ? " (उत्तर शुद्ध, सरल और मधुर बोलचाल की हिन्दी में 3-4 वाक्यों में दें, बिना किसी अंग्रेजी या मार्कडाउन चिह्न के।)"
             : " (Keep your spoken answer warm, natural, and concise in 3-4 sentences without markdown symbols.)";
         try {
@@ -122,7 +134,7 @@ function listenNextTurn() {
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     message: spoken + hint,
-                    language: lang,
+                    language: activeLang,
                     chart: typeof ACTIVE_CHART !== "undefined" ? ACTIVE_CHART : null,
                     profile_key: typeof HISTORY_KEY !== "undefined" ? HISTORY_KEY : null
                 })
@@ -130,7 +142,7 @@ function listenNextTurn() {
             const data = await res.json();
             if (!callActive) return;
             const reply = (data.response || data.error || "Please ask again.").replace(/\*\*/g, "").replace(/\*/g, "");
-            const lbl = lang === "Hindi" ? "आप:" : "You:";
+            const lbl = activeLang === "Hindi" ? "आप:" : "You:";
             document.getElementById("callTranscriptBox").innerHTML =
                 '<div style="margin-bottom:8px;"><strong style="color:#fde68a;">' + lbl + '</strong> ' + spoken + '</div>' +
                 '<div><strong style="color:#34d399;">Cosmic Sage:</strong> ' + reply + '</div>';
@@ -140,13 +152,13 @@ function listenNextTurn() {
                 localStorage.setItem(HISTORY_KEY, JSON.stringify(items.slice(-25)));
                 renderKundliHistory();
             }
-            speakCallReply(reply, lang, listenNextTurn);
+            speakCallReply(reply, activeLang, listenNextTurn);
         } catch (e) {
             setCallState("Connection issue, retrying...", "#f87171");
             setTimeout(listenNextTurn, 1500);
         }
     };
-    try { recognition.start(); } catch (e) { isListening = false; setTimeout(listenNextTurn, 800); }
+    try { rec.start(); } catch (e) { isListening = false; setTimeout(listenNextTurn, 650); }
 }
 
 function speakCallReply(text, lang, onDone) {
@@ -162,7 +174,7 @@ function speakCallReply(text, lang, onDone) {
     utter.rate = lang === "Hindi" ? 0.94 : 0.97;
     let done = false;
     const finish = () => { if (!done) { done = true; clearTimeout(t); if (callActive && onDone) onDone(); } };
-    const t = setTimeout(finish, Math.max(4500, Math.min(28000, text.length * 85)));
+    const t = setTimeout(finish, Math.max(3500, Math.min(28000, text.length * 85)));
     utter.onend = finish;
     utter.onerror = finish;
     setTimeout(() => window.speechSynthesis.speak(utter), 120);
@@ -171,21 +183,21 @@ function speakCallReply(text, lang, onDone) {
 function toggleCallMute() {
     callMuted = !callMuted;
     const btn = document.getElementById("callMuteBtn");
-    if (callMuted) { isListening = false; if (recognition) try { recognition.abort(); } catch (e) {} setCallState("Microphone Muted", "#fda4af"); btn.innerText = "Unmute"; }
-    else { btn.innerText = "Mute"; listenNextTurn(); }
+    if (callMuted) { isListening = false; if (recognition) try { recognition.stop(); } catch (e) {} setCallState("Microphone Muted", "#fda4af"); btn.innerText = "Unmute"; }
+    else { btn.innerText = "Mute"; setTimeout(listenNextTurn, 350); }
 }
 
 function interruptAiSpeech() {
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     isListening = false;
-    if (callActive && !callMuted) listenNextTurn();
+    if (callActive && !callMuted) setTimeout(listenNextTurn, 350);
 }
 
 function endKundliCall() {
     callActive = false; isListening = false; clearInterval(callTimer);
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-    if (recognition) try { recognition.abort(); } catch (e) {}
-    const modal = document.getElementById("aiCallModal");
-    if (modal) modal.style.display = "none";
+Use code with caution.
+if (recognition) try { recognition.stop(); } catch (e) {}
+const modal = document.getElementById("aiCallModal");
+if (modal) modal.style.display = "none";
 }
-
