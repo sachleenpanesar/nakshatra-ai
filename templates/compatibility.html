@@ -60,9 +60,10 @@
                     <input type="hidden" id="girlTz" name="girl_timezone" value="5.5">
                 </div>
             </div>
-            <button type="submit" id="matchBtn" class="btn btn-primary" style="width:100%;">Calculate 36-Point Compatibility</button>
+            <input type="hidden" name="boy_second" value="0"><input type="hidden" name="girl_second" value="0"><button type="button" id="matchBtn" onclick="submitMatchForm()" class="btn btn-primary" style="width:100%;">Calculate 36-Point Compatibility</button>
         </form>
     </div>
 </section>
 <script src="{{ url_for('static', filename='js/compatibility.js') }}"></script>
 {% endblock %}
+

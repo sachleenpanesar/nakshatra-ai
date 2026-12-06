@@ -26,6 +26,18 @@ async function geoPartner(p) {
     }
 }
 
+async function submitMatchForm() {
+    const btn = document.getElementById("matchBtn");
+    const form = document.getElementById("matchForm");
+    btn.disabled = true;
+    btn.innerText = "Calculating 36-Point Compatibility...";
+    const needBoy = document.getElementById("boyCity").value.trim() && !resolved.boy;
+    const needGirl = document.getElementById("girlCity").value.trim() && !resolved.girl;
+    if (needBoy) await geoPartner("boy");
+    if (needGirl) await geoPartner("girl");
+    form.submit();
+}
+
 document.addEventListener("DOMContentLoaded", () => {
     ["boy", "girl"].forEach(p => {
         const inp = document.getElementById(p + "City");
@@ -36,22 +48,4 @@ document.addEventListener("DOMContentLoaded", () => {
             });
         }
     });
-
-    const form = document.getElementById("matchForm");
-    if (form) {
-        form.addEventListener("submit", async function(e) {
-            const needBoy = document.getElementById("boyCity").value.trim() && !resolved.boy;
-            const needGirl = document.getElementById("girlCity").value.trim() && !resolved.girl;
-            if (needBoy || needGirl) {
-                e.preventDefault();
-                const btn = document.getElementById("matchBtn");
-                btn.disabled = true;
-                btn.innerText = "Resolving locations & matching...";
-                if (needBoy) await geoPartner("boy");
-                if (needGirl) await geoPartner("girl");
-                btn.disabled = false;
-                form.submit();
-            }
-        });
-    }
 });
