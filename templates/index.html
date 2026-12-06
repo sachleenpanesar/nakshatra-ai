@@ -87,7 +87,13 @@
                     <div class="form-group"><label for="month">Month</label><input type="number" id="month" name="month" value="1" min="1" max="12" required></div>
                     <div class="form-group"><label for="day">Day</label><input type="number" id="day" name="day" value="1" min="1" max="31" required></div>
                 </div>
-                <div class="form-row">
+                <div class="form-group" style="margin:6px 0 12px;">
+                    <label style="display:flex;align-items:center;gap:8px;cursor:pointer;text-transform:none;letter-spacing:0;font-size:0.88rem;color:#fde68a;">
+                        <input type="checkbox" id="unknownTimeChk" name="unknown_time" value="1" onchange="toggleUnknownTime(this.checked)" style="width:16px;height:16px;accent-color:#f59e0b;">
+                        <span>I don't know my exact birth time (Use Chandra Kundli / 12:00 PM Noon)</span>
+                    </label>
+                </div>
+                <div class="form-row" id="birthTimeRow">
                     <div class="form-group"><label for="hour">Hour (24h)</label><input type="number" id="hour" name="hour" value="12" min="0" max="23" required></div>
                     <div class="form-group"><label for="minute">Minute</label><input type="number" id="minute" name="minute" value="0" min="0" max="59" required></div>
                     <div class="form-group"><label for="second">Second</label><input type="number" id="second" name="second" value="0" min="0" max="59" required></div>
@@ -107,6 +113,7 @@
 </section>
 <script src="{{ url_for('static', filename='js/home.js') }}"></script>
 {% endblock %}
+
 
 
 
