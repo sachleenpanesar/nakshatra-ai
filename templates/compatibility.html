@@ -3,7 +3,7 @@
 <section class="hero" style="padding:44px 20px 28px;">
     <div class="container">
         <h1 class="hero-title">Ashtakoota <span class="highlight">Kundali Matching</span></h1>
-        <p class="hero-subtitle">36-Point Vedic Gun Milan compatibility analysis with Bhakoot, Nadi & Gana scoring</p>
+        <p class="hero-subtitle">36-Point Vedic Gun Milan compatibility analysis with Bhakoot, Nadi &amp; Gana scoring</p>
     </div>
 </section>
 <section style="padding:24px 20px 64px;">
@@ -14,9 +14,9 @@
                     <h3 class="form-title" style="font-size:1.3rem;">Boy's Birth Details</h3>
                     <div class="form-group"><label>Name</label><input type="text" name="boy_name" placeholder="Boy's name"></div>
                     <div class="form-group">
-                        <label>Birth City</label>
+                        <label>Birth Village / City</label>
                         <div style="display:flex;gap:8px;">
-                            <input type="text" id="boyCity" placeholder="e.g. Chandigarh, Mumbai..." onkeypress="if(event.key==='Enter'){event.preventDefault();geoPartner('boy');}">
+                            <input type="text" id="boyCity" placeholder="e.g. Chandigarh, Hoshiarpur, Garhshankar...">
                             <button type="button" class="btn btn-outline" onclick="geoPartner('boy')">Find</button>
                         </div>
                         <small id="boyStatus" style="color:#94a3b8;display:block;margin-top:4px;">Default: New Delhi (GMT+5.5)</small>
@@ -39,9 +39,9 @@
                     <h3 class="form-title" style="font-size:1.3rem;">Girl's Birth Details</h3>
                     <div class="form-group"><label>Name</label><input type="text" name="girl_name" placeholder="Girl's name"></div>
                     <div class="form-group">
-                        <label>Birth City</label>
+                        <label>Birth Village / City</label>
                         <div style="display:flex;gap:8px;">
-                            <input type="text" id="girlCity" placeholder="e.g. New Delhi, London..." onkeypress="if(event.key==='Enter'){event.preventDefault();geoPartner('girl');}">
+                            <input type="text" id="girlCity" placeholder="e.g. Garhshankar, Ludhiana, Amritsar...">
                             <button type="button" class="btn btn-outline" onclick="geoPartner('girl')">Find</button>
                         </div>
                         <small id="girlStatus" style="color:#94a3b8;display:block;margin-top:4px;">Default: New Delhi (GMT+5.5)</small>
@@ -60,43 +60,9 @@
                     <input type="hidden" id="girlTz" name="girl_timezone" value="5.5">
                 </div>
             </div>
-            <button type="submit" id="matchBtn" class="btn btn-primary" style="width:100%;"><i class="fas fa-heart"></i> Calculate 36-Point Compatibility</button>
+            <button type="submit" id="matchBtn" class="btn btn-primary" style="width:100%;">Calculate 36-Point Compatibility</button>
         </form>
     </div>
 </section>
-<script>
-const resolved = { boy: false, girl: false };
-["boy", "girl"].forEach(p => {
-    document.getElementById(p + "City").addEventListener("input", () => { resolved[p] = false; });
-});
-document.getElementById("matchForm").addEventListener("submit", async function(e) {
-    const needBoy = document.getElementById("boyCity").value.trim() && !resolved.boy;
-    const needGirl = document.getElementById("girlCity").value.trim() && !resolved.girl;
-    if (needBoy || needGirl) {
-        e.preventDefault();
-        document.getElementById("matchBtn").disabled = true;
-        if (needBoy) await geoPartner("boy");
-        if (needGirl) await geoPartner("girl");
-        this.submit();
-    }
-});
-async function geoPartner(p) {
-    const q = document.getElementById(p + "City").value.trim();
-    const st = document.getElementById(p + "Status");
-    if (!q) return;
-    st.innerText = "Searching...";
-    st.style.color = "#fbbf24";
-    try {
-        const r = await fetch("/api/geocode?city=" + encodeURIComponent(q));
-        const d = await r.json();
-        if (!d.success) { st.innerText = d.error || "Not found"; st.style.color = "#f87171"; return; }
-        document.getElementById(p + "Lat").value = d.latitude;
-        document.getElementById(p + "Lon").value = d.longitude;
-        document.getElementById(p + "Tz").value = d.timezone;
-        resolved[p] = true;
-        st.innerText = "Resolved: " + d.display_name + " (" + d.tz_name + ")";
-        st.style.color = "#34d399";
-    } catch (e) { st.innerText = "Lookup error"; }
-}
-</script>
+<script src="{{ url_for('static', filename='js/compatibility.js') }}"></script>
 {% endblock %}
