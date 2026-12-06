@@ -94,7 +94,7 @@ def calculate_live_transits(natal_asc_lon: float, natal_moon_lon: float) -> dict
     for name, data in transit_planets.items():
         t_idx = sign_index(data["longitude"])
         summary[name] = {
-            "sign": data["sign"],
+            "sign": data["sign"], "sign_index": t_idx, "longitude": data["longitude"],
             "sign_en": data["sign_en"],
             "degree": data["degree"],
             "nakshatra": data["nakshatra"],
@@ -103,3 +103,4 @@ def calculate_live_transits(natal_asc_lon: float, natal_moon_lon: float) -> dict
             "house_from_moon": (t_idx - moon_idx) % 12 + 1,
         }
     return {"date_utc": now.strftime("%Y-%m-%d"), "planets": summary}
+
