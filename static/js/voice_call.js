@@ -205,32 +205,34 @@ function speakCallReply(text, lang, onDone) {
         if (done) return;
         done = true;
         clearInterval(pollTimer);
-Use code with caution.
-clearTimeout(maxTimer);
-setTimeout(() => { isSpeaking = false; if (callActive && !callMuted && onDone) onDone(); }, 850);
-};
-utter.onend = finish;
-utter.onerror = finish;
-const pollTimer = setInterval(() => { if (!window.speechSynthesis.speaking && !window.speechSynthesis.pending) finish(); }, 500);
-const maxTimer = setTimeout(finish, Math.max(8000, text.length * 140));
-setTimeout(() => window.speechSynthesis.speak(utter), 150);
+        clearTimeout(maxTimer);
+        setTimeout(() => { isSpeaking = false; if (callActive && !callMuted && onDone) onDone(); }, 850);
+    };
+    utter.onend = finish;
+    utter.onerror = finish;
+    const pollTimer = setInterval(() => { if (!window.speechSynthesis.speaking && !window.speechSynthesis.pending) finish(); }, 500);
+    const maxTimer = setTimeout(finish, Math.max(8000, text.length * 140));
+    setTimeout(() => window.speechSynthesis.speak(utter), 150);
 }
+
 function toggleCallMute() {
-callMuted = !callMuted;
-const btn = document.getElementById("callMuteBtn");
-if (callMuted) { stopMicHard(); setCallState("Microphone Muted", "#fda4af"); btn.innerText = "Unmute"; }
-else { btn.innerText = "Mute"; setTimeout(listenNextTurn, 350); }
+    callMuted = !callMuted;
+    const btn = document.getElementById("callMuteBtn");
+    if (callMuted) { stopMicHard(); setCallState("Microphone Muted", "#fda4af"); btn.innerText = "Unmute"; }
+    else { btn.innerText = "Mute"; setTimeout(listenNextTurn, 350); }
 }
+
 function interruptAiSpeech() {
-if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-isSpeaking = false;
-stopMicHard();
-if (callActive && !callMuted) setTimeout(listenNextTurn, 350);
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    isSpeaking = false;
+    stopMicHard();
+    if (callActive && !callMuted) setTimeout(listenNextTurn, 350);
 }
+
 function endKundliCall() {
-callActive = false; isSpeaking = false; clearInterval(callTimer);
-if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-stopMicHard();
-const modal = document.getElementById("aiCallModal");
-if (modal) modal.style.display = "none";
+    callActive = false; isSpeaking = false; clearInterval(callTimer);
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    stopMicHard();
+    const modal = document.getElementById("aiCallModal");
+    if (modal) modal.style.display = "none";
 }
