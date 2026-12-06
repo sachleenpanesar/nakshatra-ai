@@ -3,6 +3,7 @@ let callMuted = false;
 let callSeconds = 0;
 let callTimer = null;
 let recognition = null;
+let cachedVoices = [];
 
 const LANG_LOCALES = {
     "English": "en-US",
@@ -11,6 +12,36 @@ const LANG_LOCALES = {
     "Tamil": "ta-IN",
     "Spanish": "es-ES"
 };
+
+function loadAvailableVoices() {
+    if (!("speechSynthesis" in window)) return;
+    cachedVoices = window.speechSynthesis.getVoices() || [];
+}
+
+if ("speechSynthesis" in window) {
+    loadAvailableVoices();
+    window.speechSynthesis.onvoiceschanged = loadAvailableVoices;
+}
+
+function pickBestGirlVoice(locale) {
+    if (!cachedVoices.length) loadAvailableVoices();
+    const langPrefix = locale.split("-")[0].toLowerCase();
+    const matching = cachedVoices.filter(v => v.lang && v.lang.toLowerCase().startsWith(langPrefix));
+    const pool = matching.length ? matching : cachedVoices;
+
+    const preferredNames = [
+        "ava", "aria", "jenny", "emma", "sonia", "libby", "natasha",
+        "google uk english female", "google us english", "samantha",
+        "karen", "moira", "zira", "hazel", "susan", "lekha", "swara",
+        "kalpana", "hemant", "zosia", "paulina", "monica", "lucia", "female", "natural"
+    ];
+
+    for (const kw of preferredNames) {
+        const found = pool.find(v => v.name.toLowerCase().includes(kw) && !v.name.toLowerCase().includes("male"));
+        if (found) return found;
+    }
+    return pool.find(v => !/david|mark|george|daniel|rishi|male/i.test(v.name)) || pool[0] || null;
+}
 
 function formatCallTime(sec) {
     const m = String(Math.floor(sec / 60)).padStart(2, "0");
@@ -37,6 +68,7 @@ function startKundliCall() {
         alert("Voice calling requires Chrome, Edge, or Safari with microphone access.");
         return;
     }
+    loadAvailableVoices();
     callActive = true;
     callMuted = false;
     callSeconds = 0;
@@ -123,9 +155,13 @@ function speakCallReply(text, lang, onDone) {
     if (!callActive) return;
     window.speechSynthesis.cancel();
     setCallState("Cosmic Sage is speaking...", "#fde68a");
+    const locale = LANG_LOCALES[lang] || "en-US";
     const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = LANG_LOCALES[lang] || "en-US";
-    utter.rate = 1.0;
+    utter.lang = locale;
+    const chosenVoice = pickBestGirlVoice(locale);
+    if (chosenVoice) utter.voice = chosenVoice;
+    utter.pitch = 1.04;
+    utter.rate = 0.97;
     utter.onend = () => { if (callActive && onDone) onDone(); };
     utter.onerror = () => { if (callActive && onDone) onDone(); };
     window.speechSynthesis.speak(utter);
