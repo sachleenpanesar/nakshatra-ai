@@ -17,6 +17,7 @@
             <div style="font-family:'Cormorant Garamond',serif;font-size:3.5rem;font-weight:700;color:#fde68a;margin:6px 0;">{{ match.total }} <span style="font-size:1.6rem;color:#94a3b8;">/ 36</span></div>
             <div style="font-size:1.05rem;color:#34d399;font-weight:600;max-width:660px;margin:0 auto;">{{ match.compatibility }} Compatibility</div>
         </div>
+
         <h2 class="section-title">Partner Birth Profile Comparison</h2>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin-bottom:32px;">
             <div class="planet-card">
@@ -36,6 +37,7 @@
                 <div class="detail-item"><span class="detail-label">Manglik Status</span><span class="detail-value" style="color:{{ '#fda4af' if match.girl.manglik else '#34d399' }};">{{ 'Manglik (House ' ~ match.girl.manglik_house ~ ')' if match.girl.manglik else 'Non-Manglik' }}</span></div>
             </div>
         </div>
+
         <h2 class="section-title">Ashtakoota 8-Fold Breakdown</h2>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:16px;margin-bottom:32px;">
             {% set koota_list = [('Varna', match.scores.Varna, 1, 'Spiritual alignment'), ('Vashya', match.scores.Vashya, 2, 'Mutual attraction'), ('Tara', match.scores.Tara, 3, 'Birth star harmony'), ('Yoni', match.scores.Yoni, 4, 'Intimacy & nature'), ('Graha Maitri', match.scores['Graha Maitri'], 5, 'Mental friendship'), ('Gana', match.scores.Gana, 6, 'Temperament'), ('Bhakoot', match.scores.Bhakoot, 7, 'Family prosperity'), ('Nadi', match.scores.Nadi, 8, 'Health & vitality')] %}
@@ -47,17 +49,18 @@
             </div>
             {% endfor %}
         </div>
+
         <h2 class="section-title">Dosha &amp; Parihara (Cancellation) Check</h2>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-bottom:32px;">
             <div class="planet-card">
                 <strong style="color:#fde68a;display:block;margin-bottom:6px;">Nadi Dosha Check</strong>
-                <div style="color:{{ '#fda4af' if 'Present' in (match.nadi_status or '') else '#34d399' }};font-weight:600;font-size:0.9rem;margin-bottom:6px;">{{ match.nadi_status }}</div>
-                <p style="font-size:0.84rem;color:#cbd5e1;margin:0;">{{ match.nadi_note }}</p>
+                <div style="color:{{ '#fda4af' if 'Present' in (match.nadi_status or '') else '#34d399' }};font-weight:600;font-size:0.9rem;margin-bottom:6px;">{{ match.nadi_status or 'Checked' }}</div>
+                <p style="font-size:0.84rem;color:#cbd5e1;margin:0;">{{ match.nadi_note or '' }}</p>
             </div>
             <div class="planet-card">
                 <strong style="color:#fde68a;display:block;margin-bottom:6px;">Bhakoot Dosha Check</strong>
-                <div style="color:{{ '#fda4af' if 'Present' in (match.bhakoot_status or '') else '#34d399' }};font-weight:600;font-size:0.9rem;margin-bottom:6px;">{{ match.bhakoot_status }}</div>
-                <p style="font-size:0.84rem;color:#cbd5e1;margin:0;">{{ match.bhakoot_note }}</p>
+                <div style="color:{{ '#fda4af' if 'Present' in (match.bhakoot_status or '') else '#34d399' }};font-weight:600;font-size:0.9rem;margin-bottom:6px;">{{ match.bhakoot_status or 'Checked' }}</div>
+                <p style="font-size:0.84rem;color:#cbd5e1;margin:0;">{{ match.bhakoot_note or '' }}</p>
             </div>
             <div class="planet-card">
                 <strong style="color:#fde68a;display:block;margin-bottom:6px;">Manglik (Kuja Dosha) Check</strong>
@@ -91,42 +94,10 @@
         </div>
 
         <div class="action-buttons">
+            <a href="{{ url_for('compatibility') }}" class="btn btn-outline">Compare Another Pair</a>
 Use code with caution.
-Compare Another Pair
 Print Compatibility Report
 
 
 
-{% endblock %}
-        <div class="form-card" style="max-width:100%;margin-bottom:28px;border-color:rgba(245,208,138,0.45) !important;">
-            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
-                <h2 class="section-title" style="border:none;margin:0;padding:0;color:#fde68a;font-size:1.35rem;">Ask Cosmic Sage AI About This Match</h2>
-                <select id="matchAiLang" style="width:auto;padding:5px 12px;background:#070510;border:1px solid rgba(245,208,138,0.28);border-radius:999px;color:#f8fafc;font-size:0.82rem;">
-                    <option value="English">English</option>
-                    <option value="Hindi">हिन्दी (Hindi)</option>
-                    <option value="Polish">Polski (Polish)</option>
-                    <option value="Tamil">தமிழ் (Tamil)</option>
-                    <option value="Spanish">Español (Spanish)</option>
-                </select>
-            </div>
-            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
-                <button type="button" onclick="askMatchPrompt(this.innerText)" class="quick-chip">Explain our Nadi &amp; Bhakoot score</button>
-                <button type="button" onclick="askMatchPrompt(this.innerText)" class="quick-chip">Best remedies to strengthen our match</button>
-                <button type="button" onclick="askMatchPrompt(this.innerText)" class="quick-chip">Communication &amp; family harmony advice</button>
-            </div>
-            <div id="matchAiReply" style="display:none;max-height:340px;overflow-y:auto;margin-bottom:12px;background:rgba(7,5,16,0.85);border:1px solid rgba(165,180,252,0.2);border-radius:14px;padding:16px;color:#f8fafc;line-height:1.6;font-size:0.9rem;"></div>
-            <div style="display:flex;gap:10px;align-items:center;">
-                <input type="text" id="matchAiInput" placeholder="Ask any question about this compatibility report..." onkeydown="if(event.key==='Enter'){event.preventDefault();sendMatchAi();}" style="flex:1;border-radius:999px;padding:11px 18px;">
-                <button type="button" id="matchAiBtn" onclick="sendMatchAi()" class="btn btn-primary" style="border-radius:999px;padding:10px 22px;">Ask AI</button>
-            </div>
-            <textarea id="matchSummaryData" style="display:none;">Boy: {{ boy_name }} ({{ match.boy.rashi_name }}, {{ match.boy.nakshatra }}, Gana: {{ match.boy.gana }}, Yoni: {{ match.boy.yoni }}, Nadi: {{ match.boy.nadi }}, Manglik: {{ match.boy.manglik }}). Girl: {{ girl_name }} ({{ match.girl.rashi_name }}, {{ match.girl.nakshatra }}, Gana: {{ match.girl.gana }}, Yoni: {{ match.girl.yoni }}, Nadi: {{ match.girl.nadi }}, Manglik: {{ match.girl.manglik }}). Total Gun Milan: {{ match.total }}/36. Scores: {{ match.scores }}. Nadi Status: {{ match.nadi_status }}. Bhakoot Status: {{ match.bhakoot_status }}. Manglik Status: {{ match.manglik_dosha }}.</textarea>
-        </div>
-
-        <div class="action-buttons">
-            <a href="{{ url_for('compatibility') }}" class="btn btn-outline">Compare Another Pair</a>
-            <button type="button" class="btn btn-primary" onclick="window.print()">Print Compatibility Report</button>
-        </div>
-    </div>
-</section>
-<script src="{{ url_for('static', filename='js/match_chat.js') }}"></script>
 {% endblock %}
