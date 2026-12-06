@@ -1,4 +1,4 @@
-"""Ashtakoota (Guna Milan) compatibility scoring and Manglik check."""
+﻿"""Ashtakoota (Guna Milan) compatibility scoring and Manglik check."""
 
 from __future__ import annotations
 
@@ -167,5 +167,34 @@ def match_kundalis(boy: BirthData, girl: BirthData) -> dict[str, Any]:
         )
     else:
         result["manglik_dosha"] = "Cancelled - Both partners have similar manglik status"
+    lord_b, lord_g = RASHI_LORD[b["rashi"]], RASHI_LORD[g["rashi"]]
+    same_or_friend_lords = (lord_b == lord_g) or (_relation(lord_b, lord_g) == "friend" and _relation(lord_g, lord_b) == "friend")
+
+    if scores["Nadi"] == 0:
+        if b["rashi"] != g["rashi"] and same_or_friend_lords:
+            result["nadi_status"] = "Cancelled (Nadi Parihara: Different Rashis with Same/Friendly Rashi Lords)"
+            result["nadi_note"] = "Classical Jyotish grants Nadi Dosha cancellation because your Moon signs differ while their ruling lords are harmonious."
+        elif b["nakshatra_index"] == g["nakshatra_index"] and b["rashi"] != g["rashi"]:
+            result["nadi_status"] = "Cancelled (Same Nakshatra in Different Rashis)"
+            result["nadi_note"] = "Same Nakshatra across two adjacent Rashis reduces Nadi friction under classical Parihara rules."
+        else:
+            result["nadi_status"] = f"Present (Both share {b['nadi']} Nadi)"
+            result["nadi_note"] = "Recommended remedies: Mahamrityunjaya Mantra chanting, charitable donation of grains/gold, and periodic health checkups."
+    else:
+        result["nadi_status"] = f"Clear ({b['nadi']} & {g['nadi']} Nadi)"
+        result["nadi_note"] = "Distinct Nadis support strong physical vitality, energy balance, and family harmony."
+
+    if scores["Bhakoot"] == 0:
+        if same_or_friend_lords:
+            result["bhakoot_status"] = "Cancelled (Same or Mutual Friend Rashi Lords)"
+            result["bhakoot_note"] = "Rashi lord friendship cancels Bhakoot friction and supports emotional understanding."
+        else:
+            result["bhakoot_status"] = "Present (6/8 or 2/12 Moon Sign Axis)"
+            result["bhakoot_note"] = "Conscious financial planning and open communication help balance differing emotional rhythms."
+    else:
+        result["bhakoot_status"] = "Clear (7/7 Harmonious Moon Axis)"
+        result["bhakoot_note"] = "Favorable emotional flow, mutual prosperity, and domestic stability."
+
     return result
+
 

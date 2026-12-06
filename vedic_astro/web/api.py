@@ -270,7 +270,21 @@ def api_chat_clear():
         assistant.clear_session(session_id())
     return jsonify({"success": True})
 
-
-
-
-
+@api_route("/match-chat", ("POST",))
+def api_match_chat():
+    assistant = current_app.extensions.get("ai_assistant")
+    if assistant is None:
+        return jsonify({"success": False, "error": "AI Assistant unavailable"}), 503
+    payload = request.get_json(silent=True) or {}
+    question = (payload.get("question") or "").strip()
+    language = (payload.get("language") or "English").strip()
+    summary = (payload.get("summary") or "").strip()
+    if not question:
+        return jsonify({"success": False, "error": "Question cannot be empty"}), 400
+    prompt = (
+        f"VEDIC KUNDALI MATCHING SYNASTRY CONTEXT:\n{summary}\n\n"
+        f"COUPLE QUESTION: {question}\n"
+        "Provide a warm, practical, classical Vedic astrology answer referencing their Gun Milan scores, Nadi/Bhakoot status, and Manglik alignment."
+    )
+    result = assistant.get_response(f"match_{session_id()}", prompt, language=language)
+    return jsonify(result), (200 if result.get("success") else 500)

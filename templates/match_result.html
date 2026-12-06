@@ -4,96 +4,97 @@
     <div class="container">
         <div class="ai-status-pill">
             <span class="pulse-dot"></span>
-            <span>Ashtakoota 36-Point Gun Milan &amp; Manglik Analysis</span>
+            <span>Ashtakoota 36-Point Gun Milan, Dosha Parihara &amp; AI Synastry</span>
         </div>
         <h1 class="hero-title">{{ boy_name }} &amp; <span class="highlight">{{ girl_name }}</span></h1>
-        <p class="hero-subtitle">Vedic Compatibility &amp; Synastry Assessment</p>
+        <p class="hero-subtitle">Complete Vedic Compatibility &amp; Relationship Assessment</p>
     </div>
 </section>
-
 <section style="padding:16px 20px 68px;">
-    <div class="container" style="max-width:980px;">
+    <div class="container" style="max-width:1000px;">
         <div class="form-card" style="text-align:center;margin-bottom:28px;">
             <div style="font-size:0.82rem;text-transform:uppercase;letter-spacing:0.08em;color:#a5b4fc;">Total Gun Milan Score</div>
-            <div style="font-family:'Cormorant Garamond',serif;font-size:3.5rem;font-weight:700;color:#fde68a;margin:6px 0;">
-                {{ match.total }} <span style="font-size:1.6rem;color:#94a3b8;">/ 36</span>
+            <div style="font-family:'Cormorant Garamond',serif;font-size:3.5rem;font-weight:700;color:#fde68a;margin:6px 0;">{{ match.total }} <span style="font-size:1.6rem;color:#94a3b8;">/ 36</span></div>
+            <div style="font-size:1.05rem;color:#34d399;font-weight:600;max-width:660px;margin:0 auto;">{{ match.compatibility }} Compatibility</div>
+        </div>
+        <h2 class="section-title">Partner Birth Profile Comparison</h2>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin-bottom:32px;">
+            <div class="planet-card">
+                <h3 style="color:#fde68a;margin-bottom:10px;">{{ boy_name }} (Groom)</h3>
+                <div class="detail-item"><span class="detail-label">Moon Sign (Rashi)</span><span class="detail-value">{{ match.boy.rashi_name }}</span></div>
+                <div class="detail-item"><span class="detail-label">Birth Nakshatra</span><span class="detail-value">{{ match.boy.nakshatra }} ({{ match.boy.nakshatra_lord }})</span></div>
+                <div class="detail-item"><span class="detail-label">Gana &amp; Yoni</span><span class="detail-value">{{ match.boy.gana }} &bull; {{ match.boy.yoni }}</span></div>
+                <div class="detail-item"><span class="detail-label">Nadi</span><span class="detail-value">{{ match.boy.nadi }}</span></div>
+                <div class="detail-item"><span class="detail-label">Manglik Status</span><span class="detail-value" style="color:{{ '#fda4af' if match.boy.manglik else '#34d399' }};">{{ 'Manglik (House ' ~ match.boy.manglik_house ~ ')' if match.boy.manglik else 'Non-Manglik' }}</span></div>
             </div>
-            <div style="font-size:1.05rem;color:#34d399;font-weight:600;max-width:640px;margin:0 auto;">
-                {% if match.total >= 32 %}
-                    Excellent compatibility! Harmonious relationship with deep mutual understanding.
-                {% elif match.total >= 28 %}
-                    Very good compatibility. Most aspects of life are well-aligned.
-                {% elif match.total >= 24 %}
-                    Good compatibility. Works well with mutual understanding and balance.
-                {% elif match.total >= 18 %}
-                    Average compatibility. Conscious effort and communication recommended.
-                {% else %}
-                    Below average Gun Milan score. Careful chart comparison and remedies advised.
-                {% endif %}
+            <div class="planet-card">
+                <h3 style="color:#fde68a;margin-bottom:10px;">{{ girl_name }} (Bride)</h3>
+                <div class="detail-item"><span class="detail-label">Moon Sign (Rashi)</span><span class="detail-value">{{ match.girl.rashi_name }}</span></div>
+                <div class="detail-item"><span class="detail-label">Birth Nakshatra</span><span class="detail-value">{{ match.girl.nakshatra }} ({{ match.girl.nakshatra_lord }})</span></div>
+                <div class="detail-item"><span class="detail-label">Gana &amp; Yoni</span><span class="detail-value">{{ match.girl.gana }} &bull; {{ match.girl.yoni }}</span></div>
+                <div class="detail-item"><span class="detail-label">Nadi</span><span class="detail-value">{{ match.girl.nadi }}</span></div>
+                <div class="detail-item"><span class="detail-label">Manglik Status</span><span class="detail-value" style="color:{{ '#fda4af' if match.girl.manglik else '#34d399' }};">{{ 'Manglik (House ' ~ match.girl.manglik_house ~ ')' if match.girl.manglik else 'Non-Manglik' }}</span></div>
             </div>
         </div>
-
         <h2 class="section-title">Ashtakoota 8-Fold Breakdown</h2>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:16px;margin-bottom:32px;">
-            {% set koota_list = [
-                ('Varna', match.scores.Varna, 1, 'Spiritual & ego alignment'),
-                ('Vashya', match.scores.Vashya, 2, 'Mutual attraction & harmony'),
-                ('Tara', match.scores.Tara, 3, 'Birth star & destiny health'),
-                ('Yoni', match.scores.Yoni, 4, 'Intimacy & physical compatibility'),
-                ('Graha Maitri', match.scores['Graha Maitri'], 5, 'Mental & emotional friendship'),
-                ('Gana', match.scores.Gana, 6, 'Temperament & daily nature'),
-                ('Bhakoot', match.scores.Bhakoot, 7, 'Family welfare & prosperity'),
-                ('Nadi', match.scores.Nadi, 8, 'Health, vitality & genetics')
-            ] %}
+            {% set koota_list = [('Varna', match.scores.Varna, 1, 'Spiritual alignment'), ('Vashya', match.scores.Vashya, 2, 'Mutual attraction'), ('Tara', match.scores.Tara, 3, 'Birth star harmony'), ('Yoni', match.scores.Yoni, 4, 'Intimacy & nature'), ('Graha Maitri', match.scores['Graha Maitri'], 5, 'Mental friendship'), ('Gana', match.scores.Gana, 6, 'Temperament'), ('Bhakoot', match.scores.Bhakoot, 7, 'Family prosperity'), ('Nadi', match.scores.Nadi, 8, 'Health & vitality')] %}
             {% for kname, kscore, kmax, kdesc in koota_list %}
             <div class="planet-card">
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-                    <strong style="color:#fde68a;font-size:1.02rem;">{{ kname }}</strong>
-                    <span style="color:#34d399;font-weight:700;">{{ kscore }} / {{ kmax }}</span>
-                </div>
-                <div style="height:7px;background:rgba(255,255,255,0.08);border-radius:999px;overflow:hidden;margin-bottom:8px;">
-                    <div style="height:100%;width:{{ (kscore / kmax) * 100 }}%;background:linear-gradient(90deg,#fde68a,#f59e0b);"></div>
-                </div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:8px;"><strong style="color:#fde68a;">{{ kname }}</strong><span style="color:#34d399;font-weight:700;">{{ kscore }} / {{ kmax }}</span></div>
+                <div style="height:7px;background:rgba(255,255,255,0.08);border-radius:999px;overflow:hidden;margin-bottom:8px;"><div style="height:100%;width:{{ (kscore / kmax) * 100 }}%;background:linear-gradient(90deg,#fde68a,#f59e0b);"></div></div>
                 <div style="font-size:0.82rem;color:#cbd5e1;">{{ kdesc }}</div>
             </div>
             {% endfor %}
         </div>
-
-        <h2 class="section-title">Manglik (Kuja Dosha) Analysis</h2>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-bottom:24px;">
+        <h2 class="section-title">Dosha &amp; Parihara (Cancellation) Check</h2>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-bottom:32px;">
             <div class="planet-card">
-                <h3 style="color:#fde68a;margin-bottom:8px;">{{ boy_name }}</h3>
-                <div style="font-weight:600;color:{{ '#fda4af' if match.boy.manglik else '#34d399' }};">
-                    {% if match.boy.manglik %}
-                        Manglik (Mars in House {{ match.boy.manglik_house }})
-                    {% else %}
-                        Non-Manglik (Clear)
-                    {% endif %}
-                </div>
+                <strong style="color:#fde68a;display:block;margin-bottom:6px;">Nadi Dosha Check</strong>
+                <div style="color:{{ '#fda4af' if 'Present' in (match.nadi_status or '') else '#34d399' }};font-weight:600;font-size:0.9rem;margin-bottom:6px;">{{ match.nadi_status }}</div>
+                <p style="font-size:0.84rem;color:#cbd5e1;margin:0;">{{ match.nadi_note }}</p>
             </div>
             <div class="planet-card">
-                <h3 style="color:#fde68a;margin-bottom:8px;">{{ girl_name }}</h3>
-                <div style="font-weight:600;color:{{ '#fda4af' if match.girl.manglik else '#34d399' }};">
-                    {% if match.girl.manglik %}
-                        Manglik (Mars in House {{ match.girl.manglik_house }})
-                    {% else %}
-                        Non-Manglik (Clear)
-                    {% endif %}
-                </div>
+                <strong style="color:#fde68a;display:block;margin-bottom:6px;">Bhakoot Dosha Check</strong>
+                <div style="color:{{ '#fda4af' if 'Present' in (match.bhakoot_status or '') else '#34d399' }};font-weight:600;font-size:0.9rem;margin-bottom:6px;">{{ match.bhakoot_status }}</div>
+                <p style="font-size:0.84rem;color:#cbd5e1;margin:0;">{{ match.bhakoot_note }}</p>
+            </div>
+            <div class="planet-card">
+                <strong style="color:#fde68a;display:block;margin-bottom:6px;">Manglik (Kuja Dosha) Check</strong>
+                <div style="color:{{ '#fda4af' if 'Present' in (match.manglik_dosha or '') else '#34d399' }};font-weight:600;font-size:0.9rem;margin-bottom:6px;">{{ match.manglik_dosha }}</div>
+                <p style="font-size:0.84rem;color:#cbd5e1;margin:0;">{{ match.manglik_remedy or 'Both partners share aligned Mars placement.' }}</p>
             </div>
         </div>
 
-        <div class="form-card" style="max-width:100%;padding:20px;margin-bottom:28px;">
-            <strong style="color:#fde68a;">Overall Manglik Verdict: {{ match.manglik_dosha }}</strong>
-            {% if match.manglik_remedy %}
-            <p style="margin:8px 0 0;color:#cbd5e1;font-size:0.92rem;">{{ match.manglik_remedy }}</p>
-            {% endif %}
+        <div class="form-card" style="max-width:100%;margin-bottom:28px;border-color:rgba(245,208,138,0.45) !important;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+                <h2 class="section-title" style="border:none;margin:0;padding:0;color:#fde68a;font-size:1.35rem;">Ask Cosmic Sage AI About This Match</h2>
+                <select id="matchAiLang" style="width:auto;padding:5px 12px;background:#070510;border:1px solid rgba(245,208,138,0.28);border-radius:999px;color:#f8fafc;font-size:0.82rem;">
+                    <option value="English">English</option>
+                    <option value="Hindi">हिन्दी (Hindi)</option>
+                    <option value="Polish">Polski (Polish)</option>
+                    <option value="Tamil">தமிழ் (Tamil)</option>
+                    <option value="Spanish">Español (Spanish)</option>
+                </select>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
+                <button type="button" onclick="askMatchPrompt(this.innerText)" class="quick-chip">Explain our Nadi &amp; Bhakoot score</button>
+                <button type="button" onclick="askMatchPrompt(this.innerText)" class="quick-chip">Best remedies to strengthen our match</button>
+                <button type="button" onclick="askMatchPrompt(this.innerText)" class="quick-chip">Communication &amp; family harmony advice</button>
+            </div>
+            <div id="matchAiReply" style="display:none;max-height:340px;overflow-y:auto;margin-bottom:12px;background:rgba(7,5,16,0.85);border:1px solid rgba(165,180,252,0.2);border-radius:14px;padding:16px;color:#f8fafc;line-height:1.6;font-size:0.9rem;"></div>
+            <div style="display:flex;gap:10px;align-items:center;">
+                <input type="text" id="matchAiInput" placeholder="Ask any question about this compatibility report..." onkeydown="if(event.key==='Enter'){event.preventDefault();sendMatchAi();}" style="flex:1;border-radius:999px;padding:11px 18px;">
+                <button type="button" id="matchAiBtn" onclick="sendMatchAi()" class="btn btn-primary" style="border-radius:999px;padding:10px 22px;">Ask AI</button>
+            </div>
+            <textarea id="matchSummaryData" style="display:none;">Boy: {{ boy_name }} ({{ match.boy.rashi_name }}, {{ match.boy.nakshatra }}, Gana: {{ match.boy.gana }}, Yoni: {{ match.boy.yoni }}, Nadi: {{ match.boy.nadi }}, Manglik: {{ match.boy.manglik }}). Girl: {{ girl_name }} ({{ match.girl.rashi_name }}, {{ match.girl.nakshatra }}, Gana: {{ match.girl.gana }}, Yoni: {{ match.girl.yoni }}, Nadi: {{ match.girl.nadi }}, Manglik: {{ match.girl.manglik }}). Total Gun Milan: {{ match.total }}/36. Scores: {{ match.scores }}. Nadi Status: {{ match.nadi_status }}. Bhakoot Status: {{ match.bhakoot_status }}. Manglik Status: {{ match.manglik_dosha }}.</textarea>
         </div>
 
         <div class="action-buttons">
-            <a href="{{ url_for('compatibility') }}" class="btn btn-outline">Compare Another Pair</a>
-            <button type="button" class="btn btn-primary" onclick="window.print()">Print Compatibility Report</button>
-        </div>
-    </div>
-</section>
+Use code with caution.
+Compare Another Pair
+Print Compatibility Report
+
+
+
 {% endblock %}
