@@ -398,6 +398,19 @@ function filterSections(cat, btn) {
         sec.style.display = show ? "block" : "none";
     });
 }
+let gocharVisible = false;
+function toggleGochar() {
+    gocharVisible = !gocharVisible;
+    document.querySelectorAll(".gochar-label").forEach(el => {
+        el.style.display = gocharVisible ? "block" : "none";
+    });
+    const btn = document.getElementById("btnGochar");
+    if (btn) {
+        btn.innerText = gocharVisible ? "Hide Live Gochar*" : "Show Live Gochar*";
+        btn.style.borderColor = gocharVisible ? "#34d399" : "rgba(245, 208, 138, 0.32)";
+        btn.style.color = gocharVisible ? "#34d399" : "#fde68a";
+    }
+}
 function setChartStyle(style) {
     const north = document.getElementById("northCharts"), south = document.getElementById("southCharts");
     const btnN = document.getElementById("btnNorth"), btnS = document.getElementById("btnSouth");
@@ -406,6 +419,7 @@ function setChartStyle(style) {
 }
 </script>
 {% endblock %}
+
 
 
 
