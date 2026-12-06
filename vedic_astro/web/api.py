@@ -37,7 +37,7 @@ INDIA_MAJOR_CITIES = [
     ("Jaipur", "Rajasthan", 26.9124, 75.7873), ("Lucknow", "Uttar Pradesh", 26.8467, 80.9462),
     ("Chandigarh", "Chandigarh", 30.7333, 76.7794), ("Amritsar", "Punjab", 31.6340, 74.8723),
     ("Ludhiana", "Punjab", 30.9010, 75.8573), ("Jalandhar", "Punjab", 31.3260, 75.5762),
-    ("Hoshiarpur", "Punjab", 31.5143, 75.9115), ("Patiala", "Punjab", 30.3398, 76.3869),
+    ("Hoshiarpur", "Punjab", 31.5143, 75.9115), ("Garhshankar", "Punjab", 31.2156, 76.1419), ("Garshankar", "Punjab", 31.2156, 76.1419), ("Dasuya", "Punjab", 31.8152, 75.6570), ("Mukerian", "Punjab", 31.9546, 75.6163), ("Phagwara", "Punjab", 31.2240, 75.7708), ("Nawanshahr", "Punjab", 31.1256, 76.1186), ("Anandpur Sahib", "Punjab", 31.2359, 76.4988), ("Patiala", "Punjab", 30.3398, 76.3869),
     ("Bathinda", "Punjab", 30.2110, 74.9455), ("Mohali", "Punjab", 30.7046, 76.7179),
     ("Pathankot", "Punjab", 32.2643, 75.6421), ("Moga", "Punjab", 30.8230, 75.1734),
     ("Gurugram", "Haryana", 28.4595, 77.0266), ("Faridabad", "Haryana", 28.4089, 77.3178),
@@ -87,7 +87,7 @@ INDIA_MAJOR_CITIES = [
 
 def _search_open_meteo(query: str, count: int = 8) -> list[dict]:
     params = urllib.parse.urlencode({"name": query, "count": count, "language": "en", "format": "json"})
-    url = "https://open-meteo.com?" + params
+    url = urllib.parse.urlunparse(("https", "https://open-meteo.com", "/v1/search", "", params, ""))
     req = urllib.request.Request(url, headers={"Accept": "application/json", "User-Agent": "NakshatraAI/1.0"})
     with urllib.request.urlopen(req, timeout=8) as resp:
         data = json.loads(resp.read().decode("utf-8"))
@@ -253,6 +253,7 @@ def api_chat_clear():
     if assistant is not None and hasattr(assistant, "clear_session"):
         assistant.clear_session(session_id())
     return jsonify({"success": True})
+
 
 
 
