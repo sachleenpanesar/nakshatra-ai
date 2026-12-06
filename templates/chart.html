@@ -427,7 +427,14 @@ function setChartStyle(style) {
     <div style="max-width:440px;width:100%;background:linear-gradient(160deg,rgba(26,20,52,0.96),rgba(10,8,22,0.98));border:1px solid rgba(245,208,138,0.45);border-radius:28px;padding:32px 24px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,0.75);">
         <div style="font-size:0.78rem;text-transform:uppercase;letter-spacing:0.1em;color:#a5b4fc;margin-bottom:4px;">Live Kundli Voice Consultation</div>
         <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.85rem;color:#fde68a;margin:0 0 4px;">Cosmic Sage AI</h3>
-        <div id="callTimerText" style="font-size:0.9rem;color:#94a3b8;font-variant-numeric:tabular-nums;margin-bottom:22px;">00:00</div>
+        <div style="display:flex;justify-content:center;align-items:center;gap:10px;margin-bottom:20px;">
+            <span id="callTimerText" style="font-size:0.9rem;color:#94a3b8;font-variant-numeric:tabular-nums;">00:00</span>
+            <select id="callLangSelect" onchange="switchCallLanguage(this.value)" style="padding:4px 12px;border-radius:999px;background:#070510;border:1px solid rgba(245,208,138,0.35);color:#fde68a;font-size:0.8rem;">
+                <option value="English">English</option>
+                <option value="Hindi">हिन्दी (Hindi)</option>
+                <option value="Polish">Polski</option>
+            </select>
+        </div>
 
         <div id="callVoiceOrb" style="width:108px;height:108px;margin:0 auto 18px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fde68a,#f59e0b 55%,#7c3aed 100%);display:flex;align-items:center;justify-content:center;color:#05040a;font-size:2.2rem;transition:box-shadow 0.3s ease;">
             <i class="fas fa-om"></i>
@@ -447,4 +454,5 @@ function setChartStyle(style) {
 </div>
 <script src="{{ url_for('static', filename='js/voice_call.js') }}"></script>
 {% endblock %}
+
 
