@@ -255,7 +255,7 @@ def api_chat():
     chat_sid = f"{session_id()}_{payload.get('profile_key')}" if payload.get("profile_key") else session_id()
     result = assistant.get_response(
         chat_sid,
-        message,
+        (message + " [NOTE: Exact birth time is unknown; chart was cast at 12:00 PM Noon. Prioritize Chandra Lagna (Moon Sign) as the 1st house, planetary signs, Nakshatra, and Vimshottari Dasha rather than Ascendant-specific house degrees.]" if (active_chart or {}).get("_unknown_time") else message),
         chart=active_chart,
         predictions=active_preds,
         language=language,
@@ -288,3 +288,4 @@ def api_match_chat():
     )
     result = assistant.get_response(f"match_{session_id()}", prompt, language=language)
     return jsonify(result), (200 if result.get("success") else 500)
+

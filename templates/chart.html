@@ -15,9 +15,9 @@
             <button type="button" class="btn btn-outline" id="saveProfileBtn" onclick="saveCurrentProfile()" style="padding:10px 20px;font-size:0.9rem;"><i class="fas fa-bookmark"></i> Save Profile</button>
             <button type="button" class="btn btn-outline" id="shareLinkBtn" onclick="copyShareLink()" style="padding:10px 20px;font-size:0.9rem;"><i class="fas fa-share-alt"></i> Copy Share Link</button>
         </div>
-            <div class="bento-summary">
+            {% if chart._unknown_time %}<div style="max-width:820px;margin:16px auto 0;padding:10px 18px;border-radius:12px;background:rgba(245,158,11,0.14);border:1px solid rgba(245,208,138,0.4);color:#fde68a;font-size:0.86rem;"><strong>Chandra Kundli (Moon Chart) Mode:</strong> Exact birth time was not provided, so planetary positions are calculated for 12:00 PM Noon. Your <strong>Moon Sign ({{ chart.Planets.Moon.sign_en }})</strong>, Nakshatra, Dasha &amp; Cosmic Sage AI readings are calibrated accordingly.</div>{% endif %}<div class="bento-summary">
             <div class="bento-tile">
-                <div class="bento-tile-label">Ascendant (Lagna)</div>
+                <div class="bento-tile-label">{{ "Noon Reference Lagna (Time Unknown)" if chart._unknown_time else "Ascendant (Lagna)" }}</div>
                 <div class="bento-tile-val">{{ chart.Ascendant.sign_en }} ({{ chart.Ascendant.sign }})</div>
                 <div class="bento-tile-sub">{{ chart.Ascendant.degree }}° &bull; {{ birth_details.ayanamsha }}</div>
             </div>
@@ -454,6 +454,7 @@ function setChartStyle(style) {
 </div>
 <script src="{{ url_for('static', filename='js/voice_call.js') }}?v=4"></script>
 {% endblock %}
+
 
 
 

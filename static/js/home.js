@@ -73,3 +73,15 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 });
 
+
+function toggleUnknownTime(isUnknown) {
+    const row = document.getElementById("birthTimeRow");
+    if (isUnknown) {
+        document.getElementById("hour").value = 12;
+        document.getElementById("minute").value = 0;
+        document.getElementById("second").value = 0;
+        if (row) row.style.display = "none";
+    } else {
+        if (row) row.style.display = "grid";
+    }
+}

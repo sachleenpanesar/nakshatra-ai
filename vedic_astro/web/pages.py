@@ -66,7 +66,7 @@ def varshaphala():
         chart_data["_profile_name"] = birth.name or ""
         chart_data["_birth_lat"] = birth.latitude
         chart_data["_birth_lon"] = birth.longitude
-        chart_data["_birth_tz"] = birth.timezone
+        chart_data["_birth_tz"] = birth.timezone; chart_data["_unknown_time"] = bool(params.get("unknown_time"))
         preds = generate_prediction_signals(chart_data)
         save_context(chart_data, preds, get_remedies(preds))
         ctx = {"chart": chart_data}
@@ -101,7 +101,7 @@ def chart():
     chart_data["_profile_name"] = birth.name or ""
     chart_data["_birth_lat"] = birth.latitude
     chart_data["_birth_lon"] = birth.longitude
-    chart_data["_birth_tz"] = birth.timezone
+    chart_data["_birth_tz"] = birth.timezone; chart_data["_unknown_time"] = bool(params.get("unknown_time"))
     predictions = generate_prediction_signals(chart_data)
     remedies = get_remedies(predictions)
     save_context(chart_data, predictions, remedies)
@@ -122,7 +122,7 @@ def chart():
     tailored_remedies = build_tailored_remedies(shadbala, dignities, lordships, combust_war["combust"])
 
     raw_birth = {
-        "name": birth.name or "", "ayanamsha": ayanamsha_mode,
+        "name": birth.name or "", "ayanamsha": ayanamsha_mode, "unknown_time": ("1" if params.get("unknown_time") else ""),
         "year": birth.year, "month": birth.month, "day": birth.day,
         "hour": birth.hour, "minute": birth.minute, "second": birth.second,
         "latitude": birth.latitude, "longitude": birth.longitude, "timezone": birth.timezone,
@@ -196,5 +196,6 @@ def ai_chat():
     session_id()
     ctx = load_context() or {}
     return render_template("ai_chat.html", title="Cosmic Sage AI - NakshatraAI", suggestions=get_question_suggestions(ctx.get("chart"), ctx.get("predictions")), active_chart=ctx.get("chart"))
+
 
 
