@@ -238,3 +238,62 @@ function endKundliCall() {
     if (recognition) try { recognition.abort(); } catch (e) {}
     document.getElementById("aiCallModal").style.display = "none";
 }
+        }
+    };
+
+    try { recognition.start(); } catch (e) { isListening = false; setTimeout(() => listenNextTurn(), 800); }
+}
+
+function speakCallReply(text, lang, onDone) {
+    if (!callActive) return;
+    window.speechSynthesis.cancel();
+    setCallState("Cosmic Sage is speaking...", "#fde68a");
+    const locale = LANG_LOCALES[lang] || "en-US";
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = locale;
+    const chosenVoice = pickBestGirlVoice(locale);
+    if (chosenVoice) utter.voice = chosenVoice;
+    utter.pitch = 1.04;
+    utter.rate = 0.97;
+
+    let finished = false;
+    const finishTurn = () => {
+        if (finished) return;
+        finished = true;
+        clearTimeout(safetyTimer);
+        if (callActive && onDone) onDone();
+    };
+    const safetyTimer = setTimeout(finishTurn, Math.max(4000, Math.min(25000, text.length * 75)));
+    utter.onend = finishTurn;
+    utter.onerror = finishTurn;
+    setTimeout(() => window.speechSynthesis.speak(utter), 120);
+}
+
+function toggleCallMute() {
+    callMuted = !callMuted;
+    const btn = document.getElementById("callMuteBtn");
+    if (callMuted) {
+        isListening = false;
+        if (recognition) try { recognition.abort(); } catch (e) {}
+        setCallState("Microphone Muted", "#fda4af");
+        btn.innerHTML = '<i class="fas fa-microphone-slash"></i> Unmute';
+    } else {
+        btn.innerHTML = '<i class="fas fa-microphone"></i> Mute';
+        listenNextTurn();
+    }
+}
+
+function interruptAiSpeech() {
+    window.speechSynthesis.cancel();
+    isListening = false;
+    if (callActive && !callMuted) listenNextTurn();
+}
+
+function endKundliCall() {
+    callActive = false;
+    isListening = false;
+    clearInterval(callTimer);
+    window.speechSynthesis.cancel();
+    if (recognition) try { recognition.abort(); } catch (e) {}
+    document.getElementById("aiCallModal").style.display = "none";
+}
