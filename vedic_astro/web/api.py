@@ -34,46 +34,33 @@ def api_geocode():
     city = (request.args.get("city") or "").strip()
     if not city:
         return jsonify({"success": False, "error": "City name required"}), 400
-    presets = {
-        "chandigarh": ("Chandigarh, India", 30.7333, 76.7794, 5.5, "Asia/Kolkata"),
-        "new delhi": ("New Delhi, India", 28.6139, 77.2090, 5.5, "Asia/Kolkata"),
-        "delhi": ("New Delhi, India", 28.6139, 77.2090, 5.5, "Asia/Kolkata"),
-        "mumbai": ("Mumbai, India", 19.0760, 72.8777, 5.5, "Asia/Kolkata"),
-        "bengaluru": ("Bengaluru, India", 12.9716, 77.5946, 5.5, "Asia/Kolkata"),
-        "bangalore": ("Bengaluru, India", 12.9716, 77.5946, 5.5, "Asia/Kolkata"),
-        "amritsar": ("Amritsar, India", 31.6340, 74.8723, 5.5, "Asia/Kolkata"),
-        "ludhiana": ("Ludhiana, India", 30.9010, 75.8573, 5.5, "Asia/Kolkata"),
-        "jalandhar": ("Jalandhar, India", 31.3260, 75.5762, 5.5, "Asia/Kolkata"),
-        "mohali": ("Mohali, India", 30.7046, 76.7179, 5.5, "Asia/Kolkata"),
-        "panchkula": ("Panchkula, India", 30.6942, 76.8606, 5.5, "Asia/Kolkata"),
-        "london": ("London, United Kingdom", 51.5074, -0.1278, 0.0, "Europe/London"),
-        "warsaw": ("Warsaw, Poland", 52.2297, 21.0122, 1.0, "Europe/Warsaw"),
-        "wroclaw": ("Wroclaw, Poland", 51.1079, 17.0385, 1.0, "Europe/Warsaw"),
-        "new york": ("New York, USA", 40.7128, -74.0060, -5.0, "America/New_York"),
-        "toronto": ("Toronto, Canada", 43.6532, -79.3832, -5.0, "America/Toronto"),
-    }
-    key = city.lower()
-    if key in presets:
-        disp, lat, lon, tz_off, tz_name = presets[key]
-        return jsonify({"success": True, "display_name": disp, "latitude": lat, "longitude": lon, "timezone": tz_off, "tz_name": tz_name})
     try:
-        params = urllib.parse.urlencode({"q": city, "format": "json", "limit": 1})
-        url = "https://openstreetmap.org?" + params
-        req = urllib.request.Request(url, headers={"User-Agent": "NakshatraAI/1.0"})
+        params = urllib.parse.urlencode({"name": city, "count": 1, "language": "en", "format": "json"})
+        url = "https://open-meteo.com?" + params
+        req = urllib.request.Request(url, headers={"Accept": "application/json", "User-Agent": "NakshatraAI/1.0"})
         with urllib.request.urlopen(req, timeout=8) as resp:
             data = json.loads(resp.read().decode("utf-8"))
-        if not data:
+        results = data.get("results") or []
+        if not results:
             return jsonify({"success": False, "error": "City not found"}), 404
-        lat = round(float(data[0]["lat"]), 4)
-        lon = round(float(data[0]["lon"]), 4)
-        parts = [p.strip() for p in data[0].get("display_name", city).split(",") if p.strip() and not any(c.isdigit() for c in p)]
-        short_name = ", ".join(parts[:3]) if len(parts) >= 3 else (parts[0] if parts else city)
-        from timezonefinder import TimezoneFinder
+        hit = results[0]
+        lat = round(float(hit["latitude"]), 4)
+        lon = round(float(hit["longitude"]), 4)
+        parts = [hit.get("name", ""), hit.get("admin1", ""), hit.get("country", "")]
+        short_name = ", ".join(dict.fromkeys(p.strip() for p in parts if p and p.strip()))
+        tz_name = hit.get("timezone") or "UTC"
+
         import pytz
-        tz_name = TimezoneFinder().timezone_at(lat=lat, lng=lon) or "UTC"
         tz_obj = pytz.timezone(tz_name)
         offset_hours = round(tz_obj.utcoffset(datetime(2020, 1, 1)).total_seconds() / 3600.0, 2)
-        return jsonify({"success": True, "display_name": short_name, "latitude": lat, "longitude": lon, "timezone": offset_hours, "tz_name": tz_name})
+        return jsonify({
+            "success": True,
+            "display_name": short_name,
+            "latitude": lat,
+            "longitude": lon,
+            "timezone": offset_hours,
+            "tz_name": tz_name,
+        })
     except Exception as exc:
         return jsonify({"success": False, "error": str(exc)}), 500
 @api_route("/chart", ("POST",))
@@ -165,4 +152,5 @@ def api_chat_clear():
     if assistant is not None and hasattr(assistant, "clear_session"):
         assistant.clear_session(session_id())
     return jsonify({"success": True})
+
 
