@@ -191,10 +191,11 @@ function interruptAiSpeech() {
 }
 
 function endKundliCall() {
-    callActive = false; isListening = false; clearInterval(callTimer);
+    callActive = false;
+    isListening = false;
+    clearInterval(callTimer);
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-    if (recognition) try { recognition.stop(); } catch (e) {}
-Use code with caution.
-const modal = document.getElementById("aiCallModal");
-if (modal) modal.style.display = "none";
+    if (recognition) { try { recognition.stop(); } catch (e) {} }
+    const modal = document.getElementById("aiCallModal");
+    if (modal) modal.style.display = "none";
 }
