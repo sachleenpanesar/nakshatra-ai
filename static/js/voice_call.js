@@ -99,36 +99,24 @@ function listenNextTurn() {
     if (!rec) return;
     const lang = getActiveCallLang();
     rec.lang = LANG_LOCALES[lang] || "en-US";
+    rec.continuous = true;
+    rec.interimResults = true;
+
     let finalSpoken = "";
+    let lastInterim = "";
+    let silenceTimer = null;
+    let submitted = false;
     isListening = true;
-    setCallState(lang === "Hindi" ? "सुन रही हूँ... अब हिन्दी में बोलें" : "Listening to you... Speak now", "#34d399");
+    setCallState(lang === "Hindi" ? "सुन रही हूँ... पूरा प्रश्न बोलें" : "Listening... Speak your full question", "#34d399");
 
-    rec.onresult = (event) => {
-        if (isSpeaking) return;
-        let interim = "";
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-            const txt = event.results[i][0].transcript;
-            if (event.results[i].isFinal) finalSpoken += txt; else interim += txt;
-        }
-        const live = (finalSpoken || interim).trim();
-        if (live) {
-            const lbl = lang === "Hindi" ? "आप:" : "You:";
-            document.getElementById("callTranscriptBox").innerHTML = '<strong style="color:#fde68a;">' + lbl + '</strong> ' + live;
-        }
-    };
+    const submitFullQuestion = async () => {
+        if (submitted || !callActive || callMuted || isSpeaking) return;
+        const spoken = (finalSpoken + " " + lastInterim).trim();
+        if (!spoken) return;
+        submitted = true;
+        clearTimeout(silenceTimer);
+        stopMicHard();
 
-    rec.onerror = (ev) => {
-        isListening = false;
-        if (!callActive || callMuted || isSpeaking) return;
-        if (ev.error === "not-allowed") { setCallState("Microphone blocked in browser", "#f87171"); return; }
-        setTimeout(listenNextTurn, 700);
-    };
-
-    rec.onend = async () => {
-        isListening = false;
-        if (!callActive || callMuted || isSpeaking) return;
-        const spoken = finalSpoken.trim();
-        if (!spoken) { setTimeout(listenNextTurn, 450); return; }
         const activeLang = getActiveCallLang();
         setCallState(activeLang === "Hindi" ? "कुंडली का विश्लेषण हो रहा है..." : "Cosmic Sage is analyzing chart...", "#fbbf24");
         const hint = activeLang === "Hindi"
@@ -164,9 +152,50 @@ function listenNextTurn() {
             setTimeout(listenNextTurn, 1500);
         }
     };
+
+    rec.onresult = (event) => {
+        if (isSpeaking || submitted) return;
+        let rebuiltFinal = "";
+        let interim = "";
+        for (let i = 0; i < event.results.length; i++) {
+            const txt = event.results[i][0].transcript;
+            if (event.results[i].isFinal) rebuiltFinal += txt + " ";
+            else interim += txt;
+        }
+        finalSpoken = rebuiltFinal.trim();
+        lastInterim = interim.trim();
+        const live = (finalSpoken + " " + lastInterim).trim();
+        if (live) {
+            const lbl = lang === "Hindi" ? "आप:" : "You:";
+            document.getElementById("callTranscriptBox").innerHTML = '<strong style="color:#fde68a;">' + lbl + '</strong> ' + live;
+            clearTimeout(silenceTimer);
+            // Wait 1.8 seconds of silence after your last word so you can speak long, multi-part sentences
+            silenceTimer = setTimeout(submitFullQuestion, 1800);
+        }
+    };
+
+    rec.onerror = (ev) => {
+        clearTimeout(silenceTimer);
+        isListening = false;
+        if (!callActive || callMuted || isSpeaking || submitted) return;
+        if (ev.error === "not-allowed") { setCallState("Microphone blocked in browser", "#f87171"); return; }
+        setTimeout(listenNextTurn, 700);
+    };
+
+    rec.onend = () => {
+        clearTimeout(silenceTimer);
+        isListening = false;
+        if (!callActive || callMuted || isSpeaking || submitted) return;
+        const spoken = (finalSpoken + " " + lastInterim).trim();
+        if (spoken) {
+            submitFullQuestion();
+        } else {
+            setTimeout(listenNextTurn, 400);
+        }
+    };
+
     try { rec.start(); } catch (e) { isListening = false; setTimeout(listenNextTurn, 650); }
 }
-
 function speakCallReply(text, lang, onDone) {
     if (!callActive || !("speechSynthesis" in window)) return;
     stopMicHard();
@@ -224,3 +253,4 @@ stopMicHard();
 const modal = document.getElementById("aiCallModal");
 if (modal) modal.style.display = "none";
 }
+
