@@ -29,18 +29,119 @@ def register(app: Flask) -> None:
 def api_health():
     return jsonify({"status": "healthy", "service": "NakshatraAI Vedic Astrology"})
 
+INDIA_MAJOR_CITIES = [
+    ("New Delhi", "Delhi", 28.6139, 77.2090), ("Mumbai", "Maharashtra", 19.0760, 72.8777),
+    ("Bengaluru", "Karnataka", 12.9716, 77.5946), ("Hyderabad", "Telangana", 17.3850, 78.4867),
+    ("Chennai", "Tamil Nadu", 13.0827, 80.2707), ("Kolkata", "West Bengal", 22.5726, 88.3639),
+    ("Pune", "Maharashtra", 18.5204, 73.8567), ("Ahmedabad", "Gujarat", 23.0225, 72.5714),
+    ("Jaipur", "Rajasthan", 26.9124, 75.7873), ("Lucknow", "Uttar Pradesh", 26.8467, 80.9462),
+    ("Chandigarh", "Chandigarh", 30.7333, 76.7794), ("Amritsar", "Punjab", 31.6340, 74.8723),
+    ("Ludhiana", "Punjab", 30.9010, 75.8573), ("Jalandhar", "Punjab", 31.3260, 75.5762),
+    ("Hoshiarpur", "Punjab", 31.5143, 75.9115), ("Patiala", "Punjab", 30.3398, 76.3869),
+    ("Bathinda", "Punjab", 30.2110, 74.9455), ("Mohali", "Punjab", 30.7046, 76.7179),
+    ("Pathankot", "Punjab", 32.2643, 75.6421), ("Moga", "Punjab", 30.8230, 75.1734),
+    ("Gurugram", "Haryana", 28.4595, 77.0266), ("Faridabad", "Haryana", 28.4089, 77.3178),
+    ("Panipat", "Haryana", 29.3909, 76.9635), ("Ambala", "Haryana", 30.3782, 76.7767),
+    ("Karnal", "Haryana", 29.6857, 76.9905), ("Hisar", "Haryana", 29.1492, 75.7217),
+    ("Rohtak", "Haryana", 28.8955, 76.6066), ("Panchkula", "Haryana", 30.6942, 76.8606),
+    ("Shimla", "Himachal Pradesh", 31.1048, 77.1734), ("Dharamshala", "Himachal Pradesh", 32.2190, 76.3234),
+    ("Manali", "Himachal Pradesh", 32.2432, 77.1892), ("Solan", "Himachal Pradesh", 30.9045, 77.0967),
+    ("Dehradun", "Uttarakhand", 30.3165, 78.0322), ("Haridwar", "Uttarakhand", 29.9457, 78.1642),
+    ("Rishikesh", "Uttarakhand", 30.0869, 78.2676), ("Nainital", "Uttarakhand", 29.3919, 79.4542),
+    ("Srinagar", "Jammu and Kashmir", 34.0837, 74.7973), ("Jammu", "Jammu and Kashmir", 32.7266, 74.8570),
+    ("Leh", "Ladakh", 34.1526, 77.5771), ("Kanpur", "Uttar Pradesh", 26.4499, 80.3319),
+    ("Varanasi", "Uttar Pradesh", 25.3176, 82.9739), ("Agra", "Uttar Pradesh", 27.1767, 78.0081),
+    ("Prayagraj", "Uttar Pradesh", 25.4358, 81.8463), ("Noida", "Uttar Pradesh", 28.5355, 77.3910),
+    ("Ghaziabad", "Uttar Pradesh", 28.6692, 77.4538), ("Meerut", "Uttar Pradesh", 28.9845, 77.7064),
+    ("Gorakhpur", "Uttar Pradesh", 26.7606, 83.3732), ("Mathura", "Uttar Pradesh", 27.4924, 77.6737),
+    ("Ayodhya", "Uttar Pradesh", 26.7922, 82.1998), ("Patna", "Bihar", 25.5941, 85.1376),
+    ("Gaya", "Bihar", 24.7914, 85.0002), ("Bhagalpur", "Bihar", 25.2425, 86.9842),
+    ("Ranchi", "Jharkhand", 23.3441, 85.3096), ("Jamshedpur", "Jharkhand", 22.8046, 86.2029),
+    ("Dhanbad", "Jharkhand", 23.7957, 86.4304), ("Bhubaneswar", "Odisha", 20.2961, 85.8245),
+    ("Cuttack", "Odisha", 20.4625, 85.8830), ("Puri", "Odisha", 19.8135, 85.8312),
+    ("Raipur", "Chhattisgarh", 21.2514, 81.6296), ("Bilaspur", "Chhattisgarh", 22.0797, 82.1409),
+    ("Bhopal", "Madhya Pradesh", 23.2599, 77.4126), ("Indore", "Madhya Pradesh", 22.7196, 75.8577),
+    ("Jabalpur", "Madhya Pradesh", 23.1815, 79.9864), ("Gwalior", "Madhya Pradesh", 26.2183, 78.1828),
+    ("Ujjain", "Madhya Pradesh", 23.1765, 75.7885), ("Jodhpur", "Rajasthan", 26.2389, 73.0243),
+    ("Udaipur", "Rajasthan", 24.5854, 73.7125), ("Kota", "Rajasthan", 25.2138, 75.8648),
+    ("Ajmer", "Rajasthan", 26.4499, 74.6399), ("Bikaner", "Rajasthan", 28.0229, 73.3119),
+    ("Surat", "Gujarat", 21.1702, 72.8311), ("Vadodara", "Gujarat", 22.3072, 73.1812),
+    ("Rajkot", "Gujarat", 22.3039, 70.8022), ("Gandhinagar", "Gujarat", 23.2156, 72.6369),
+    ("Nagpur", "Maharashtra", 21.1458, 79.0882), ("Nashik", "Maharashtra", 19.9975, 73.7898),
+    ("Aurangabad", "Maharashtra", 19.8762, 75.3433), ("Thane", "Maharashtra", 19.2183, 72.9781),
+    ("Panaji", "Goa", 15.4909, 73.8278), ("Margao", "Goa", 15.2832, 73.9862),
+    ("Visakhapatnam", "Andhra Pradesh", 17.6868, 83.2185), ("Vijayawada", "Andhra Pradesh", 16.5062, 80.6480),
+    ("Tirupati", "Andhra Pradesh", 13.6288, 79.4192), ("Warangal", "Telangana", 17.9689, 79.5941),
+    ("Mysuru", "Karnataka", 12.2958, 76.6394), ("Mangaluru", "Karnataka", 12.9141, 74.8560),
+    ("Hubballi", "Karnataka", 15.3647, 75.1240), ("Thiruvananthapuram", "Kerala", 8.5241, 76.9366),
+    ("Kochi", "Kerala", 9.9312, 76.2673), ("Kozhikode", "Kerala", 11.2588, 75.7804),
+    ("Coimbatore", "Tamil Nadu", 11.0168, 76.9558), ("Madurai", "Tamil Nadu", 9.9252, 78.1198),
+    ("Tiruchirappalli", "Tamil Nadu", 10.7905, 78.7047), ("Puducherry", "Puducherry", 11.9416, 79.8083),
+    ("Guwahati", "Assam", 26.1445, 91.7362), ("Silchar", "Assam", 24.8333, 92.7789),
+    ("Shillong", "Meghalaya", 25.5788, 91.8933), ("Imphal", "Manipur", 24.8170, 93.9368),
+    ("Agartala", "Tripura", 23.8315, 91.2868), ("Aizawl", "Mizoram", 23.7271, 92.7176),
+    ("Kohima", "Nagaland", 25.6751, 94.1086), ("Itanagar", "Arunachal Pradesh", 27.0844, 93.6053),
+    ("Gangtok", "Sikkim", 27.3389, 88.6065), ("Port Blair", "Andaman and Nicobar Islands", 11.6234, 92.7265),
+    ("Silvassa", "Dadra and Nagar Haveli and Daman and Diu", 20.2766, 73.0083), ("Kavaratti", "Lakshadweep", 10.5593, 72.6358),
+]
+
+def _search_open_meteo(query: str, count: int = 8) -> list[dict]:
+    params = urllib.parse.urlencode({"name": query, "count": count, "language": "en", "format": "json"})
+    url = "https://open-meteo.com?" + params
+    req = urllib.request.Request(url, headers={"Accept": "application/json", "User-Agent": "NakshatraAI/1.0"})
+    with urllib.request.urlopen(req, timeout=8) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    results = data.get("results") or []
+    india_first = [r for r in results if (r.get("country_code") or "").upper() == "IN"]
+    others = [r for r in results if (r.get("country_code") or "").upper() != "IN"]
+    return india_first + others
+
+@api_route("/cities")
+def api_cities():
+    q = (request.args.get("q") or "").strip()
+    if len(q) < 2:
+        return jsonify({"results": []})
+    matches = []
+    try:
+        for hit in _search_open_meteo(q, count=10):
+            parts = [hit.get("name", ""), hit.get("admin1", ""), hit.get("country", "")]
+            disp = ", ".join(dict.fromkeys(p.strip() for p in parts if p and p.strip()))
+            matches.append({
+                "display_name": disp,
+                "latitude": round(float(hit["latitude"]), 4),
+                "longitude": round(float(hit["longitude"]), 4),
+                "tz_name": hit.get("timezone") or "Asia/Kolkata",
+            })
+    except Exception:
+        ql = q.lower()
+        for cname, state, lat, lon in INDIA_MAJOR_CITIES:
+            if ql in cname.lower() or ql in state.lower():
+                matches.append({
+                    "display_name": f"{cname}, {state}, India",
+                    "latitude": lat,
+                    "longitude": lon,
+                    "tz_name": "Asia/Kolkata",
+                })
+    return jsonify({"results": matches[:8]})
+
 @api_route("/geocode")
 def api_geocode():
     city = (request.args.get("city") or "").strip()
     if not city:
         return jsonify({"success": False, "error": "City name required"}), 400
+    ql = city.lower()
+    for cname, state, lat, lon in INDIA_MAJOR_CITIES:
+        if ql == cname.lower() or ql == f"{cname.lower()}, {state.lower()}":
+            return jsonify({
+                "success": True,
+                "display_name": f"{cname}, {state}, India",
+                "latitude": lat,
+                "longitude": lon,
+                "timezone": 5.5,
+                "tz_name": "Asia/Kolkata",
+            })
     try:
-        params = urllib.parse.urlencode({"name": city, "count": 1, "language": "en", "format": "json"})
-        url = "https://open-meteo.com?" + params
-        req = urllib.request.Request(url, headers={"Accept": "application/json", "User-Agent": "NakshatraAI/1.0"})
-        with urllib.request.urlopen(req, timeout=8) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-        results = data.get("results") or []
+        results = _search_open_meteo(city, count=5)
         if not results:
             return jsonify({"success": False, "error": "City not found"}), 404
         hit = results[0]
@@ -152,5 +253,6 @@ def api_chat_clear():
     if assistant is not None and hasattr(assistant, "clear_session"):
         assistant.clear_session(session_id())
     return jsonify({"success": True})
+
 
 
