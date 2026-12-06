@@ -1,0 +1,120 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<section class="hero" style="padding:44px 20px 28px;">
+    <div class="container">
+        <h1 class="hero-title">Varshaphala <span class="highlight">{{ varsha.target_year if varsha else 'Annual Chart' }}</span></h1>
+        {% if varsha %}
+        <p class="hero-subtitle">{% if name %}{{ name }}'s {% endif %}Solar Return Annual Horoscope (Age {{ varsha.age }}) • Exact Return: {{ varsha.solar_return_utc }}</p>
+        <form method="POST" action="{{ url_for('varshaphala') }}" style="margin-top:16px;display:inline-flex;gap:10px;align-items:center;">
+            <select name="year" style="width:auto;padding:8px 14px;">
+                {% for y in years_list %}
+                <option value="{{ y }}" {% if y == varsha.target_year %}selected{% endif %}>Year {{ y }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-primary" style="padding:8px 18px;">Calculate Year</button>
+        </form>
+        {% else %}
+        <p class="hero-subtitle">Enter your birth details and target year to cast your exact Vedic Solar Return & Muntha chart</p>
+        {% endif %}
+    </div>
+</section>
+<section class="chart-content">
+    <div class="container">
+        {% if varsha %}
+        <div class="panchanga-grid" style="margin-bottom:28px;">
+            <div class="panchanga-card" style="border-color:#f59e0b;">
+                <div class="panchanga-label">Muntha Sign & House</div>
+                <div class="panchanga-value" style="font-size:1.25rem;">{{ varsha.muntha_sign }}</div>
+                <div class="panchanga-sub">Placed in Annual House {{ varsha.muntha_house }}</div>
+            </div>
+            <div class="panchanga-card">
+                <div class="panchanga-label">Varsha Lagna (Annual Ascendant)</div>
+                <div class="panchanga-value" style="font-size:1.25rem;">{{ varsha.chart.Ascendant.sign }} ({{ varsha.chart.Ascendant.sign_en }})</div>
+                <div class="panchanga-sub">{{ varsha.chart.Ascendant.degree }}°</div>
+            </div>
+            <div class="panchanga-card">
+                <div class="panchanga-label">Key Focus of Solar Year {{ varsha.target_year }}</div>
+                <div style="color:#f8fafc;font-size:0.92rem;margin-top:6px;">{{ varsha.annual_theme }}</div>
+            </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px;text-align:center;">
+            <div class="planet-card"><h3 style="color:#fbbf24;margin-bottom:12px;">Varshaphala Chart (North Indian)</h3>{{ visuals.d1_north_svg | safe }}</div>
+            <div class="planet-card"><h3 style="color:#fbbf24;margin-bottom:12px;">Varshaphala Chart (South Indian)</h3>{{ visuals.d1_south_svg | safe }}</div>
+        </div>
+        {% else %}
+        <div class="form-card">
+            <h2 class="form-title">Cast Your Annual Varshaphala</h2>
+            <form method="POST" action="{{ url_for('varshaphala') }}" class="birth-form" id="varshaForm">
+                <div class="form-row">
+                    <div class="form-group"><label>Name (Optional)</label><input type="text" name="name" placeholder="Your name"></div>
+                    <div class="form-group">
+                        <label>Target Solar Return Year</label>
+                        <select name="target_year">
+                            {% for y in years_list %}
+                            <option value="{{ y }}" {% if y == default_year %}selected{% endif %}>{{ y }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group" style="background:#0e1424;padding:14px;border-radius:12px;border:1px solid #283552;">
+                    <label>Birth City</label>
+                    <div style="display:flex;gap:8px;">
+                        <input type="text" id="vCity" placeholder="e.g. Chandigarh, New Delhi, London..." onkeypress="if(event.key==='Enter'){event.preventDefault();resolveCity('v');}">
+                        <button type="button" class="btn btn-outline" onclick="resolveCity('v')" style="white-space:nowrap;">Find City</button>
+                    </div>
+                    <small id="vStatus" style="color:#94a3b8;display:block;margin-top:6px;">Default: New Delhi, India (GMT+5.5)</small>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>Birth Year</label><input type="number" name="year" value="1990" required></div>
+                    <div class="form-group"><label>Month</label><input type="number" name="month" value="1" min="1" max="12" required></div>
+                    <div class="form-group"><label>Day</label><input type="number" name="day" value="1" min="1" max="31" required></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>Hour (24h)</label><input type="number" name="hour" value="12" min="0" max="23" required></div>
+                    <div class="form-group"><label>Minute</label><input type="number" name="minute" value="0" min="0" max="59" required></div>
+                    <div class="form-group"><label>Second</label><input type="number" name="second" value="0" min="0" max="59" required></div>
+                </div>
+                <input type="hidden" id="vLat" name="latitude" value="28.6139">
+                <input type="hidden" id="vLon" name="longitude" value="77.2090">
+                <input type="hidden" id="vTz" name="timezone" value="5.5">
+                <button type="submit" id="vBtn" class="btn btn-primary" style="width:100%;"><i class="fas fa-sun"></i> Generate Varshaphala Chart</button>
+            </form>
+        </div>
+        {% endif %}
+    </div>
+</section>
+<script>
+let vResolved = false;
+document.addEventListener("DOMContentLoaded", () => {
+    const inp = document.getElementById("vCity");
+    if (!inp) return;
+    inp.addEventListener("input", () => { vResolved = false; });
+    document.getElementById("varshaForm").addEventListener("submit", async function(e) {
+        if (inp.value.trim() && !vResolved) {
+            e.preventDefault();
+            document.getElementById("vBtn").disabled = true;
+            await resolveCity("v");
+            this.submit();
+        }
+    });
+});
+async function resolveCity(p) {
+    const q = document.getElementById(p + "City").value.trim();
+    const st = document.getElementById(p + "Status");
+    if (!q) return;
+    st.innerText = "Searching city...";
+    st.style.color = "#fbbf24";
+    try {
+        const r = await fetch("/api/geocode?city=" + encodeURIComponent(q));
+        const d = await r.json();
+        if (!d.success) { st.innerText = d.error || "Not found"; st.style.color = "#f87171"; return; }
+        document.getElementById(p + "Lat").value = d.latitude;
+        document.getElementById(p + "Lon").value = d.longitude;
+        document.getElementById(p + "Tz").value = d.timezone;
+        vResolved = true;
+        st.innerText = "Resolved: " + d.display_name + " (" + d.tz_name + ")";
+        st.style.color = "#34d399";
+    } catch (e) { st.innerText = "Lookup error"; }
+}
+</script>
+{% endblock %}

@@ -1,168 +1,412 @@
-{% extends "base.html" %}
-
+﻿{% extends "base.html" %}
 {% block content %}
-<!-- Chart Header -->
 <section class="chart-header">
     <div class="container">
-        <h1 class="chart-title">
-            {% if name %}
-                {{ name }}'s Vedic Horoscope
-            {% else %}
-                Your Vedic Horoscope
-            {% endif %}
-        </h1>
-        
+        <h1 class="chart-title">{% if name %}{{ name }}'s Vedic Horoscope{% else %}Your Vedic Horoscope{% endif %}</h1>
         <div class="birth-info">
-            <div class="info-chip">
-                <i class="fas fa-calendar-alt"></i>
-                <span>{{ birth_details.date }}</span>
+            <div class="info-chip"><i class="fas fa-calendar-alt"></i><span>{{ birth_details.date }}</span></div>
+            <div class="info-chip"><i class="fas fa-clock"></i><span>{{ birth_details.time }}</span></div>
+            <div class="info-chip"><i class="fas fa-map-marker-alt"></i><span>{{ birth_details.latitude }}°, {{ birth_details.longitude }}°</span></div>
+            <div class="info-chip"><i class="fas fa-compass"></i><span>{{ birth_details.ayanamsha }}</span></div>
+        </div>
+        <div style="margin-top:18px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+            <a href="{{ url_for('download_pdf') }}" class="btn btn-primary" style="padding:10px 20px;font-size:0.9rem;"><i class="fas fa-file-pdf"></i> Download AI PDF</a>
+            <a href="{{ url_for('varshaphala') }}" class="btn btn-outline" style="padding:10px 20px;font-size:0.9rem;"><i class="fas fa-sun"></i> Annual Varshaphala</a>
+            <button type="button" class="btn btn-outline" id="saveProfileBtn" onclick="saveCurrentProfile()" style="padding:10px 20px;font-size:0.9rem;"><i class="fas fa-bookmark"></i> Save Profile</button>
+            <button type="button" class="btn btn-outline" id="shareLinkBtn" onclick="copyShareLink()" style="padding:10px 20px;font-size:0.9rem;"><i class="fas fa-share-alt"></i> Copy Share Link</button>
+        </div>
+            <div class="bento-summary">
+            <div class="bento-tile">
+                <div class="bento-tile-label">Ascendant (Lagna)</div>
+                <div class="bento-tile-val">{{ chart.Ascendant.sign_en }} ({{ chart.Ascendant.sign }})</div>
+                <div class="bento-tile-sub">{{ chart.Ascendant.degree }}° &bull; {{ birth_details.ayanamsha }}</div>
             </div>
-            <div class="info-chip">
-                <i class="fas fa-clock"></i>
-                <span>{{ birth_details.time }}</span>
+            <div class="bento-tile">
+                <div class="bento-tile-label">Moon Sign (Rashi)</div>
+                <div class="bento-tile-val">{{ chart.Planets.Moon.sign_en }} ({{ chart.Planets.Moon.sign }})</div>
+                <div class="bento-tile-sub">{{ chart.Planets.Moon.nakshatra }} (Pada {{ chart.Planets.Moon.pada }})</div>
             </div>
-            <div class="info-chip">
-                <i class="fas fa-map-marker-alt"></i>
-                <span>{{ birth_details.latitude }}°, {{ birth_details.longitude }}°</span>
+            <div class="bento-tile">
+                <div class="bento-tile-label">Active Vimshottari Dasha</div>
+                <div class="bento-tile-val">{% if dasha %}{{ dasha.mahadasha.lord }} / {{ dasha.antardasha.lord }}{% else %}-{% endif %}</div>
+                <div class="bento-tile-sub">{% if dasha %}Until {{ dasha.antardasha.end }}{% endif %}</div>
             </div>
-            <div class="info-chip">
-                <i class="fas fa-globe"></i>
-                <span>{{ birth_details.timezone }}</span>
+            <div class="bento-tile">
+                <div class="bento-tile-label">Saturn Sade Sati</div>
+                <div class="bento-tile-val" style="color:{{ '#fda4af' if yogas_info and yogas_info.sade_sati.active else '#34d399' }};">
+                    {{ 'Active Phase' if yogas_info and yogas_info.sade_sati.active else 'Clear / Inactive' }}
+                </div>
+                <div class="bento-tile-sub">{% if yogas_info %}{{ yogas_info.sade_sati.phase }}{% endif %}</div>
             </div>
         </div>
     </div>
 </section>
-
-<!-- Chart Content -->
 <section class="chart-content">
     <div class="container">
-        <!-- Panchanga Section -->
-        <div class="chart-section">
-            <h2 class="section-title">
-                <i class="fas fa-calendar-alt"></i>
-                Panchanga
-            </h2>
-            
-            <div class="panchanga-grid">
-                <div class="panchanga-card">
-                    <div class="panchanga-label">Tithi</div>
-                    <div class="panchanga-value">{{ chart.Panchanga.Tithi }}</div>
-                    <div class="panchanga-sub">{{ chart.Panchanga.Tithi_Index }}/30</div>
-                </div>
-                
-                <div class="panchanga-card">
-                    <div class="panchanga-label">Nakshatra</div>
-                    <div class="panchanga-value">{{ chart.Panchanga.Nakshatra }}</div>
-                    <div class="panchanga-sub">Pada {{ chart.Panchanga.Pada }}</div>
-                </div>
-                
-                <div class="panchanga-card">
-                    <div class="panchanga-label">Yoga</div>
-                    <div class="panchanga-value">{{ chart.Panchanga.Yoga }}</div>
-                </div>
-                
-                <div class="panchanga-card">
-                    <div class="panchanga-label">Karana</div>
-                    <div class="panchanga-value">{{ chart.Panchanga.Karana }}</div>
+        <div class="studio-tabs">
+            <button type="button" class="studio-tab" onclick="filterSections('all', this)">All Sections</button>
+            <button type="button" id="defaultAiTab" class="studio-tab active" onclick="filterSections('ai', this)">Cosmic Sage AI</button>
+            <button type="button" class="studio-tab" onclick="filterSections('charts', this)">D1 &amp; D9 Charts</button>
+            <button type="button" class="studio-tab" onclick="filterSections('planets', this)">Shadbala &amp; Planets</button>
+            <button type="button" class="studio-tab" onclick="filterSections('remedies', this)">Safe Remedies</button>
+            <button type="button" class="studio-tab" onclick="filterSections('dasha', this)">120-Yr Dasha</button>
+        </div>
+        <div class="chart-section" id="kundliAiBox" style="background:rgba(18,14,34,0.88);border:1px solid rgba(245,208,138,0.45);border-radius:18px;padding:20px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+                <h2 class="section-title" style="border:none;margin:0;padding:0;color:#fde68a;font-size:1.35rem;">Cosmic Sage AI &mdash; Chart Consultation</h2>
+                <div style="display:flex;gap:8px;align-items:center;">
+                    <select id="inlineAiLang" style="width:auto;padding:5px 12px;background:#070510;border:1px solid rgba(245,208,138,0.28);border-radius:999px;color:#f8fafc;font-size:0.82rem;">
+                        <option value="English">English</option>
+                        <option value="Hindi">हिन्दी (Hindi)</option>
+                        <option value="Polish">Polski (Polish)</option>
+                        <option value="Tamil">தமிழ் (Tamil)</option>
+                        <option value="Spanish">Español (Spanish)</option>
+                    </select>
+                    <button type="button" onclick="clearKundliHistory()" class="btn btn-outline" style="border-radius:999px;padding:5px 14px;font-size:0.78rem;">Clear History</button>
                 </div>
             </div>
-        </div>
-        
-        <!-- Ascendant Section -->
-        <div class="chart-section">
-            <h2 class="section-title">
-                <i class="fas fa-arrow-up"></i>
-                Ascendant (Lagna)
-            </h2>
-            
-            <div class="ascendant-card">
-                <div class="ascendant-sign">{{ chart.Ascendant.sign }}</div>
-                <div class="ascendant-details">
-                    <span class="degree">{{ chart.Ascendant.degree }}°</span>
-                    <span class="sign-en">({{ chart.Ascendant.sign_en }})</span>
-                </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
+                <button type="button" onclick="askKundliAi(this.innerText)" style="padding:4px 12px;background:rgba(7,5,16,0.8);border:1px solid rgba(245,208,138,0.25);border-radius:999px;color:#fde68a;font-size:0.78rem;cursor:pointer;">Remedies for weak planets</button>
+                <button type="button" onclick="askKundliAi(this.innerText)" style="padding:4px 12px;background:rgba(7,5,16,0.8);border:1px solid rgba(245,208,138,0.25);border-radius:999px;color:#fde68a;font-size:0.78rem;cursor:pointer;">Current Dasha &amp; career</button>
+                <button type="button" onclick="askKundliAi(this.innerText)" style="padding:4px 12px;background:rgba(7,5,16,0.8);border:1px solid rgba(245,208,138,0.25);border-radius:999px;color:#fde68a;font-size:0.78rem;cursor:pointer;">Safe gemstone for my Lagna</button>
+                <button type="button" onclick="askKundliAi(this.innerText)" style="padding:4px 12px;background:rgba(7,5,16,0.8);border:1px solid rgba(245,208,138,0.25);border-radius:999px;color:#fde68a;font-size:0.78rem;cursor:pointer;">Saturn Sade Sati impact</button>
+            </div>
+            <div id="inlineAiReply" style="display:none;max-height:360px;overflow-y:auto;margin-bottom:12px;background:rgba(7,5,16,0.85);border:1px solid rgba(165,180,252,0.2);border-radius:14px;padding:16px;color:#f8fafc;line-height:1.6;font-size:0.9rem;"></div>
+            <div style="display:flex;gap:10px;align-items:center;">
+                <input type="text" id="inlineAiInput" placeholder="Ask any question based on this opened Kundli..." onkeydown="if(event.key==='Enter'){event.preventDefault();sendKundliAi();}" style="flex:1;border-radius:999px;padding:11px 18px;background:#070510;color:#f8fafc;border:1px solid rgba(245,208,138,0.3);">
+                <button type="button" id="inlineAiBtn" onclick="sendKundliAi()" class="btn btn-primary" style="border-radius:999px;padding:10px 22px;font-weight:700;">Ask AI</button>
             </div>
         </div>
-        
-        <!-- Planets Section -->
+        {% if yogas_info %}
         <div class="chart-section">
-            <h2 class="section-title">
-                <i class="fas fa-planet-ringed"></i>
-                Planetary Positions
-            </h2>
-            
+            <h2 class="section-title"><i class="fas fa-fire-alt"></i> Vedic Yogas, Doshas, Graha Yuddha & Saturn Sade Sati</h2>
+            <div class="planets-grid">
+                <div class="planet-card" style="border-color:{{ '#f87171' if yogas_info.sade_sati.active else '#34d399' }};">
+                    <div class="planet-header" style="justify-content:space-between;">
+                        <span class="planet-name">Saturn Sade Sati</span>
+                        <span style="font-size:0.75rem;padding:2px 10px;border-radius:999px;background:{{ '#7f1d1d' if yogas_info.sade_sati.active else '#064e3b' }};color:{{ '#fca5a5' if yogas_info.sade_sati.active else '#6ee7b7' }};">{{ 'ACTIVE' if yogas_info.sade_sati.active else 'CLEAR' }}</span>
+                    </div>
+                    <p style="font-weight:600;color:#fbbf24;font-size:0.9rem;margin-bottom:6px;">{{ yogas_info.sade_sati.phase }}</p>
+                    <p style="font-size:0.85rem;color:#94a3b8;">{{ yogas_info.sade_sati.advice }}</p>
+                </div>
+                {% if combust_war and combust_war.wars %}
+                {% for w in combust_war.wars %}
+                <div class="planet-card" style="border-color:#f87171;">
+                    <div class="planet-header" style="justify-content:space-between;">
+                        <span class="planet-name">Graha Yuddha ({{ w.pair }})</span>
+                        <span style="font-size:0.75rem;padding:2px 10px;border-radius:999px;background:#7f1d1d;color:#fca5a5;">War ({{ w.sep }})</span>
+                    </div>
+                    <p style="font-size:0.85rem;color:#94a3b8;">{{ w.note }}</p>
+                </div>
+                {% endfor %}
+                {% endif %}
+                {% for y in yogas_info.yogas %}
+                <div class="planet-card" style="border-color:{{ '#f59e0b' if y.type == 'Auspicious' else '#f87171' }};">
+                    <div class="planet-header" style="justify-content:space-between;">
+                        <span class="planet-name">{{ y.name }}</span>
+                        <span style="font-size:0.75rem;padding:2px 10px;border-radius:999px;background:{{ '#78350f' if y.type == 'Auspicious' else '#7f1d1d' }};color:{{ '#fde68a' if y.type == 'Auspicious' else '#fca5a5' }};">{{ y.type }}</span>
+                    </div>
+                    <p style="font-size:0.85rem;color:#94a3b8;">{{ y.desc }}</p>
+                </div>
+                {% endfor %}
+            </div>
+            {% if sade_sati_timeline %}
+            <div style="margin-top:18px;background:#161f33;border:1px solid #283552;border-radius:14px;padding:16px;">
+                <div style="font-size:0.88rem;font-weight:600;color:#fbbf24;margin-bottom:10px;"><i class="fas fa-history"></i> 30-Year Saturn Sade Sati Phase Timeline</div>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;">
+                    {% for w in sade_sati_timeline %}
+                    <div style="background:#0e1424;padding:10px 12px;border-radius:10px;border:1px solid {{ '#f59e0b' if w.is_current else '#1e2942' }};">
+                        <div style="font-weight:600;font-size:0.86rem;color:{{ '#fbbf24' if w.is_current else '#f8fafc' }};">{{ w.phase }} {% if w.is_current %}<span style="background:#f59e0b;color:#090d16;font-size:0.68rem;padding:1px 6px;border-radius:999px;">NOW</span>{% endif %}</div>
+                        <div style="font-size:0.78rem;color:#94a3b8;margin-top:3px;">{{ w.start }} → {{ w.end }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+        {% if visuals %}
+        <div class="chart-section">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px;border-bottom:1px solid #283552;padding-bottom:10px;">
+                <h2 class="section-title" style="border:none;margin:0;padding:0;"><i class="fas fa-dharmachakra"></i> Kundli Charts (D1 Lagna & D9 Navamsa)</h2>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-outline" id="btnGochar" onclick="toggleGochar()" style="padding:8px 16px;font-size:0.85rem;border-color:#34d399;color:#34d399;">Show Live Gochar*</button>
+                    <button type="button" class="btn btn-primary" id="btnNorth" onclick="setChartStyle('north')" style="padding:8px 16px;font-size:0.85rem;">North Indian</button>
+                    <button type="button" class="btn btn-outline" id="btnSouth" onclick="setChartStyle('south')" style="padding:8px 16px;font-size:0.85rem;">South Indian</button>
+                </div>
+            </div>
+            <div id="northCharts" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px;text-align:center;">
+                <div class="planet-card">
+                    <h3 style="color:#fbbf24;margin-bottom:12px;">D1 Rashi / Lagna Chart</h3>
+                    <div id="d1NorthNatal">{{ visuals.d1_north_svg | safe }}</div>
+                    <div id="d1NorthGochar" style="display:none;">{{ visuals.d1_north_gochar_svg | safe }}</div>
+                    <small id="gocharLegendN" style="display:none;color:#34d399;margin-top:8px;">White = Natal • Green* = Live Gochar Transit</small>
+                </div>
+                <div class="planet-card"><h3 style="color:#fbbf24;margin-bottom:12px;">D9 Navamsa Chart</h3>{{ visuals.d9_north_svg | safe }}</div>
+            </div>
+            <div id="southCharts" style="display:none;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px;text-align:center;">
+                <div class="planet-card">
+                    <h3 style="color:#fbbf24;margin-bottom:12px;">D1 Rashi / Lagna Chart</h3>
+                    <div id="d1SouthNatal">{{ visuals.d1_south_svg | safe }}</div>
+                    <div id="d1SouthGochar" style="display:none;">{{ visuals.d1_south_gochar_svg | safe }}</div>
+                    <small id="gocharLegendS" style="display:none;color:#34d399;margin-top:8px;">White = Natal • Green* = Live Gochar Transit</small>
+                </div>
+                <div class="planet-card"><h3 style="color:#fbbf24;margin-bottom:12px;">D9 Navamsa Chart</h3>{{ visuals.d9_south_svg | safe }}</div>
+            </div>
+        </div>
+        {% endif %}
+        <div class="chart-section">
+            <h2 class="section-title"><i class="fas fa-star"></i> Planetary Positions, Shadbala Power, Bhava Shift & Lordship</h2>
             <div class="planets-grid">
                 {% for planet, data in chart.Planets.items() %}
                 <div class="planet-card">
-                    <div class="planet-header">
-                        <span class="planet-symbol">{{ data.symbol }}</span>
-                        <span class="planet-name">{{ planet }}</span>
+                    <div class="planet-header" style="justify-content:space-between;">
+                        <div><span class="planet-symbol">{{ data.symbol }}</span> <span class="planet-name">{{ planet }}{% if data.retrograde %} (Rx){% endif %}</span></div>
+                        <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                            {% if combust_war and combust_war.combust[planet] %}
+                            <span style="font-size:0.7rem;padding:2px 8px;border-radius:999px;font-weight:600;background:#78350f;color:#fde68a;">Combust</span>
+                            {% endif %}
+                            {% if dignities and dignities[planet] %}
+                            {% for b in dignities[planet] %}
+                            <span style="font-size:0.7rem;padding:2px 8px;border-radius:999px;font-weight:600;background:{{ '#7f1d1d' if b == 'Debilitated' else '#064e3b' }};color:{{ '#fca5a5' if b == 'Debilitated' else '#6ee7b7' }};">{{ b }}</span>
+                            {% endfor %}
+                            {% endif %}
+                        </div>
                     </div>
-                    
+                    {% if shadbala and shadbala[planet] %}
+                    {% set sb = shadbala[planet] %}
+                    <div style="margin-bottom:12px;background:#0e1424;padding:8px 10px;border-radius:8px;border:1px solid #1e2942;">
+                        <div style="display:flex;justify-content:space-between;font-size:0.78rem;margin-bottom:4px;">
+                            <span style="color:#94a3b8;">Shadbala: <strong style="color:#fbbf24;">{{ sb.tier }}</strong></span>
+                            <span style="font-weight:600;color:#f8fafc;">{{ sb.percent }}%</span>
+                        </div>
+                        <div style="width:100%;height:7px;background:#1e2942;border-radius:999px;overflow:hidden;">
+                            <div style="width:{{ sb.percent }}%;height:100%;background:{{ '#34d399' if sb.percent >= 70 else ('#f59e0b' if sb.percent >= 45 else '#f87171') }};border-radius:999px;"></div>
+                        </div>
+                        <div style="font-size:0.72rem;color:#94a3b8;margin-top:4px;">{{ sb.factors }}</div>
+                    </div>
+                    {% endif %}
                     <div class="planet-details">
-                        <div class="detail-item">
-                            <span class="detail-label">Sign:</span>
-                            <span class="detail-value">{{ data.sign }} ({{ data.sign_en }})</span>
-                        </div>
-                        
-                        {% if data.degree is defined %}
-                        <div class="detail-item">
-                            <span class="detail-label">Degree:</span>
-                            <span class="detail-value">{{ data.degree }}°</span>
-                        </div>
+                        <div class="detail-item"><span class="detail-label">D1 Sign:</span><span class="detail-value">{{ data.sign }} ({{ data.sign_en }}) {{ data.degree }}°</span></div>
+                        <div class="detail-item"><span class="detail-label">Nakshatra:</span><span class="detail-value">{{ data.nakshatra }} (P{{ data.pada }})</span></div>
+                        {% if bhava_shifts and bhava_shifts[planet] %}
+                        {% set bs = bhava_shifts[planet] %}
+                        <div class="detail-item"><span class="detail-label">Bhava House:</span><span class="detail-value" style="color:{{ '#fbbf24' if bs.shifted else '#f8fafc' }};">Rashi H{{ bs.rashi_house }}{% if bs.shifted %} → Bhava H{{ bs.bhava_house }} (Shifted){% endif %}</span></div>
                         {% endif %}
-                        
-                        {% if data.nakshatra is defined %}
-                        <div class="detail-item">
-                            <span class="detail-label">Nakshatra:</span>
-                            <span class="detail-value">{{ data.nakshatra }} (Pada {{ data.pada }})</span>
-                        </div>
+                        {% if lordships and lordships[planet] %}
+                        <div class="detail-item"><span class="detail-label">Role:</span><span class="detail-value">{{ lordships[planet].role }}</span></div>
                         {% endif %}
-                        
-                        <div class="detail-item">
-                            <span class="detail-label">Longitude:</span>
-                            <span class="detail-value">{{ data.longitude }}°</span>
-                        </div>
+                        {% if visuals and visuals.d9_chart.Planets[planet] %}
+                        <div class="detail-item"><span class="detail-label">D9 Navamsa:</span><span class="detail-value" style="color:#fbbf24;">{{ visuals.d9_chart.Planets[planet].sign }} ({{ visuals.d9_chart.Planets[planet].sign_en }})</span></div>
+                        {% endif %}
                     </div>
                 </div>
                 {% endfor %}
             </div>
         </div>
-        
-        <!-- Houses Section -->
+        {% if tailored_remedies %}
         <div class="chart-section">
-            <h2 class="section-title">
-                <i class="fas fa-home"></i>
-                House Cusps
-            </h2>
-            
-            <div class="houses-grid">
-                {% for house, data in chart.Houses.items() %}
-                <div class="house-card">
-                    <div class="house-number">{{ house }}</div>
-                    <div class="house-sign">{{ data.sign }}</div>
-                    <div class="house-degree">{{ data.degree }}°</div>
-                    <div class="house-sign-en">{{ data.sign_en }}</div>
+            <h2 class="section-title"><i class="fas fa-spa"></i> Parashari Remedies, Bija Mantras & Safe Gemstone Filter</h2>
+            <div class="planets-grid">
+                {% for r in tailored_remedies %}
+                <div class="planet-card" style="border-color:{{ '#34d399' if r.gem_safe else '#b45309' }};">
+                    <div class="planet-header" style="justify-content:space-between;">
+                        <span class="planet-name">{{ r.planet }} ({{ r.role }})</span>
+                        <span style="font-size:0.74rem;padding:2px 8px;border-radius:999px;background:#1e2942;color:#fbbf24;">{{ r.reason }}</span>
+                    </div>
+                    <div style="background:#0e1424;padding:8px 10px;border-radius:8px;margin-bottom:10px;font-style:italic;color:#fbbf24;font-size:0.85rem;">"{{ r.mantra }}"</div>
+                    <div class="planet-details">
+                        <div class="detail-item"><span class="detail-label">Favorable Day:</span><span class="detail-value">{{ r.day }}</span></div>
+                        <div class="detail-item"><span class="detail-label">Color:</span><span class="detail-value">{{ r.color }}</span></div>
+                    </div>
+                    <p style="font-size:0.82rem;color:#e2e8f0;margin-top:8px;"><strong>Daan (Charity):</strong> {{ r.charity }}</p>
+                    <p style="font-size:0.8rem;margin-top:6px;padding:6px 8px;border-radius:6px;background:{{ '#064e3b' if r.gem_safe else '#450a0a' }};color:{{ '#6ee7b7' if r.gem_safe else '#fca5a5' }};">
+                        <strong>Gemstone ({{ r.gem_name }}):</strong> {{ r.gem_verdict }}
+                    </p>
                 </div>
                 {% endfor %}
             </div>
         </div>
-        
-        <!-- Action Buttons -->
+        {% endif %}
+        {% if dasha %}
+        <div class="chart-section">
+            <h2 class="section-title"><i class="fas fa-hourglass-half"></i> Vimshottari Dasha (Active & 120-Year Explorer)</h2>
+            <div class="panchanga-grid" style="margin-bottom:18px;">
+                <div class="panchanga-card" style="border-color:#f59e0b;"><div class="panchanga-label">Current Mahadasha</div><div class="panchanga-value">{{ dasha.mahadasha.lord }}</div><div class="panchanga-sub">{{ dasha.mahadasha.start }} → {{ dasha.mahadasha.end }}</div></div>
+                <div class="panchanga-card" style="border-color:#f59e0b;"><div class="panchanga-label">Current Antardasha</div><div class="panchanga-value">{{ dasha.antardasha.lord }}</div><div class="panchanga-sub">{{ dasha.antardasha.start }} → {{ dasha.antardasha.end }}</div></div>
+                {% for nxt in dasha.upcoming_antardashas %}
+                <div class="panchanga-card"><div class="panchanga-label">Upcoming Bhukti</div><div class="panchanga-value">{{ nxt.lord }}</div><div class="panchanga-sub">{{ nxt.start }} → {{ nxt.end }}</div></div>
+                {% endfor %}
+            </div>
+            {% if dasha.timeline %}
+            <div style="display:flex;flex-direction:column;gap:8px;">
+                {% for md in dasha.timeline %}
+                <details {% if md.active %}open{% endif %} style="background:#161f33;border:1px solid {{ '#f59e0b' if md.active else '#283552' }};border-radius:12px;padding:12px 16px;">
+                    <summary style="cursor:pointer;font-weight:600;color:{{ '#fbbf24' if md.active else '#f8fafc' }};display:flex;justify-content:space-between;align-items:center;">
+                        <span>{{ md.lord }} Mahadasha ({{ md.years }} yrs) {% if md.active %}<span style="background:#f59e0b;color:#090d16;font-size:0.7rem;padding:2px 8px;border-radius:999px;margin-left:6px;">ACTIVE</span>{% endif %}</span>
+                        <span style="font-size:0.85rem;color:#94a3b8;">{{ md.start }} → {{ md.end }}</span>
+                    </summary>
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid #283552;">
+                        {% for ad in md.antardashas %}
+                        <div style="background:#0e1424;padding:8px 12px;border-radius:8px;border:1px solid {{ '#f59e0b' if ad.active else '#1e2942' }};font-size:0.84rem;">
+                            <strong style="color:{{ '#fbbf24' if ad.active else '#f8fafc' }};">{{ md.lord }} / {{ ad.lord }} {% if ad.active %}★{% endif %}</strong>
+                            <div style="color:#94a3b8;font-size:0.78rem;">{{ ad.start }} → {{ ad.end }}</div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </details>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
         <div class="action-buttons">
-    <a href="{{ url_for('index') }}" class="btn btn-outline">
-        <i class="fas fa-arrow-left"></i>
-        New Chart
-    </a>
-    <a href="{{ url_for('ai_chat') }}" class="btn btn-primary">
-        <i class="fas fa-robot"></i>
-        Ask AI About Your Chart
-    </a>
-    <button class="btn btn-outline" onclick="window.print()">
-        <i class="fas fa-print"></i>
-        Print
-    </button>
-    </div>
+            <a href="{{ url_for('index') }}" class="btn btn-outline"><i class="fas fa-arrow-left"></i> New Chart</a>
+            <a href="{{ url_for('varshaphala') }}" class="btn btn-outline"><i class="fas fa-sun"></i> Annual Varshaphala</a>
+            <a href="{{ url_for('download_pdf') }}" class="btn btn-primary"><i class="fas fa-file-pdf"></i> Download AI PDF</a>
+            <button type="button" class="btn btn-outline" onclick="copyShareLink()"><i class="fas fa-share-alt"></i> Copy Share Link</button>
+        </div>
     </div>
 </section>
+<script>
+const RAW_BIRTH = {{ raw_birth | tojson | safe }}; const ACTIVE_CHART = {{ chart | tojson | safe }};
+const HISTORY_KEY = `nakshatra_qa_${RAW_BIRTH.name || "chart"}_${RAW_BIRTH.year}_${RAW_BIRTH.month}_${RAW_BIRTH.day}_${RAW_BIRTH.hour}_${RAW_BIRTH.minute}`;
+
+function escHtml(s) {
+    return s
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/\*\*(.+?)\*\*/g, '<strong style="color:#fde68a;">$1</strong>')
+        .replace(/\*(.+?)\*/g, '<em style="color:#e9d5ff;">$1</em>')
+        .replace(/\n/g, "<br>");
+}
+
+function renderKundliHistory() {
+    const box = document.getElementById("inlineAiReply");
+    const items = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+    if (!items.length) {
+        box.style.display = "none";
+        box.innerHTML = "";
+        return;
+    }
+    box.style.display = "block";
+    box.innerHTML = items.map(item => `
+        <div style="margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid rgba(245,208,138,0.16);">
+            <div style="color:#fde68a;font-weight:600;font-size:0.88rem;margin-bottom:6px;">
+                Q: ${escHtml(item.q)} <span style="color:#94a3b8;font-weight:400;font-size:0.76rem;">(${item.time})</span>
+            </div>
+            <div style="color:#f8fafc;line-height:1.62;">${escHtml(item.a)}</div>
+        </div>
+    `).join("");
+    box.scrollTop = box.scrollHeight;
+}
+
+function clearKundliHistory() {
+    localStorage.removeItem(HISTORY_KEY);
+    fetch("/api/chat/clear", { method: "POST" }).catch(() => {});
+    renderKundliHistory();
+}
+
+function askKundliAi(q) {
+    document.getElementById("inlineAiInput").value = q;
+    sendKundliAi();
+}
+
+async function sendKundliAi() {
+    const input = document.getElementById("inlineAiInput");
+    const btn = document.getElementById("inlineAiBtn");
+    const box = document.getElementById("inlineAiReply");
+    const msg = input.value.trim();
+    const lang = document.getElementById("inlineAiLang").value;
+    if (!msg) return;
+    input.value = "";
+    btn.disabled = true;
+    btn.innerText = "Consulting...";
+    box.style.display = "block";
+    box.innerHTML += `<div id="pendingAiMsg" style="color:#fbbf24;padding:8px 0;">Consulting your D1, D9, Dasha &amp; Shadbala for: "${escHtml(msg)}"...</div>`;
+    try {
+        const res = await fetch("/api/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ message: msg, language: lang, chart: ACTIVE_CHART, profile_key: HISTORY_KEY })
+        });
+        const data = await res.json();
+        const pending = document.getElementById("pendingAiMsg");
+        if (pending) pending.remove();
+        if (data.success) {
+            const items = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+            items.push({
+                q: msg,
+                a: data.response,
+                time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+            });
+            localStorage.setItem(HISTORY_KEY, JSON.stringify(items.slice(-25)));
+            renderKundliHistory();
+        } else {
+            box.innerHTML += `<div style="color:#f87171;">${escHtml(data.response || data.error || "Unable to respond.")}</div>`;
+        }
+    } catch (e) {
+        const pending = document.getElementById("pendingAiMsg");
+        if (pending) pending.remove();
+        box.innerHTML += '<div style="color:#f87171;">Connection error. Please try again.</div>';
+    } finally {
+        btn.disabled = false;
+        btn.innerText = "Ask AI";
+    }
+}
+
+document.addEventListener("DOMContentLoaded", () => { renderKundliHistory(); filterSections("ai", document.getElementById("defaultAiTab")); });
+
+function copyShareLink() {
+    const params = new URLSearchParams(RAW_BIRTH);
+    const shareUrl = `${window.location.origin}/chart?${params.toString()}`;
+    navigator.clipboard.writeText(shareUrl).then(() => {
+        const btn = document.getElementById("shareLinkBtn");
+        btn.innerHTML = '<i class="fas fa-check"></i> Link Copied!';
+        btn.style.borderColor = "#34d399";
+        btn.style.color = "#34d399";
+    });
+}
+
+function saveCurrentProfile() {
+    let label = RAW_BIRTH.name || prompt("Enter a profile name (e.g. Self, Partner, Mom):", "My Chart");
+    if (!label) return;
+    RAW_BIRTH.name = label;
+    const profiles = JSON.parse(localStorage.getItem("daivamarga_profiles") || "[]").filter(p => p.name !== label);
+    profiles.unshift(RAW_BIRTH);
+    localStorage.setItem("daivamarga_profiles", JSON.stringify(profiles.slice(0, 10)));
+    const btn = document.getElementById("saveProfileBtn");
+    btn.innerHTML = '<i class="fas fa-check"></i> Saved (' + label + ')';
+    btn.style.borderColor = "#34d399";
+    btn.style.color = "#34d399";
+}
+
+function filterSections(cat, btn) {
+    document.querySelectorAll(".studio-tab").forEach(t => t.classList.remove("active"));
+    if (btn) btn.classList.add("active");
+    const secs = document.querySelectorAll(".chart-section");
+    secs.forEach((sec, i) => {
+        if (cat === "all") { sec.style.display = "block"; return; }
+        const txt = sec.innerText.toLowerCase();
+        const show =
+            (cat === "ai" && (i === 0 || txt.includes("yogas"))) ||
+            (cat === "charts" && txt.includes("kundli charts")) ||
+            (cat === "planets" && txt.includes("shadbala power")) ||
+            (cat === "remedies" && txt.includes("parashari remedies")) ||
+            (cat === "dasha" && txt.includes("vimshottari dasha"));
+        sec.style.display = show ? "block" : "none";
+    });
+}
+function setChartStyle(style) {
+    const north = document.getElementById("northCharts"), south = document.getElementById("southCharts");
+    const btnN = document.getElementById("btnNorth"), btnS = document.getElementById("btnSouth");
+    if (style === "north") { north.style.display = "grid"; south.style.display = "none"; btnN.className = "btn btn-primary"; btnS.className = "btn btn-outline"; }
+    else { north.style.display = "none"; south.style.display = "grid"; btnN.className = "btn btn-outline"; btnS.className = "btn btn-primary"; }
+}
+</script>
 {% endblock %}
+
+
+
+

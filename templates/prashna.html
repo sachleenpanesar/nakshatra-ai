@@ -1,0 +1,92 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<section class="hero" style="padding:44px 20px 28px;">
+    <div class="container">
+        <h1 class="hero-title">Prashna <span class="highlight">Kundli</span></h1>
+        <p class="hero-subtitle">Vedic Horary Astrology — ask a focused question and Cosmic Sage casts the exact chart of this moment</p>
+    </div>
+</section>
+<section style="padding:24px 20px 64px;">
+    <div class="container">
+        <div class="form-card">
+            <h2 class="form-title">Ask the Present Moment</h2>
+            <div class="form-group">
+                <label for="prashnaQ"><i class="fas fa-question-circle"></i> Your Specific Question (Yes/No, Career, Travel, Decision)</label>
+                <textarea id="prashnaQ" rows="3" placeholder="e.g. Will this new project succeed? Should I accept this job offer?"></textarea>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="prashnaLang">Response Language</label>
+                    <select id="prashnaLang">
+                        <option value="English">English</option>
+                        <option value="Hindi">हिन्दी (Hindi)</option>
+                        <option value="Polish">Polski (Polish)</option>
+                        <option value="Tamil">தமிழ் (Tamil)</option>
+                        <option value="Spanish">Español (Spanish)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="prashnaLat">Latitude</label>
+                    <input type="number" id="prashnaLat" value="28.6139" step="any">
+                </div>
+                <div class="form-group">
+                    <label for="prashnaLon">Longitude</label>
+                    <input type="number" id="prashnaLon" value="77.2090" step="any">
+                </div>
+            </div>
+            <button type="button" id="prashnaBtn" class="btn btn-primary" onclick="castPrashna()" style="width:100%;">
+                <i class="fas fa-compass"></i> Cast Prashna Chart & Get Answer
+            </button>
+
+            <div id="prashnaResult" style="display:none;margin-top:24px;background:#0e1424;padding:20px;border-radius:14px;border:1px solid #f59e0b;">
+                <div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px;font-size:0.85rem;color:#fbbf24;">
+                    <span id="pLagna"></span> • <span id="pMoon"></span> • <span id="pTime"></span>
+                </div>
+                <div id="pAnswer" style="color:#f8fafc;line-height:1.65;"></div>
+            </div>
+        </div>
+    </div>
+</section>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    if ("geolocation" in navigator) {
+        navigator.geolocation.getCurrentPosition(pos => {
+            document.getElementById("prashnaLat").value = pos.coords.latitude.toFixed(4);
+            document.getElementById("prashnaLon").value = pos.coords.longitude.toFixed(4);
+        }, () => {});
+    }
+});
+async function castPrashna() {
+    const q = document.getElementById("prashnaQ").value.trim();
+    if (!q) { alert("Please enter a question."); return; }
+    const btn = document.getElementById("prashnaBtn");
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Casting Prashna Chart...';
+    try {
+        const res = await fetch("/api/prashna", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                question: q,
+                language: document.getElementById("prashnaLang").value,
+                latitude: parseFloat(document.getElementById("prashnaLat").value),
+                longitude: parseFloat(document.getElementById("prashnaLon").value),
+            })
+        });
+        const data = await res.json();
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-compass"></i> Cast Prashna Chart & Get Answer';
+        if (!data.success) { alert(data.error || "Error"); return; }
+        document.getElementById("pLagna").innerText = "Prashna Lagna: " + data.prashna_lagna;
+        document.getElementById("pMoon").innerText = "Moon: " + data.prashna_moon;
+        document.getElementById("pTime").innerText = data.timestamp_utc;
+        document.getElementById("pAnswer").innerHTML = data.answer.replace(/\n/g, "<br>");
+        document.getElementById("prashnaResult").style.display = "block";
+    } catch (e) {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-compass"></i> Cast Prashna Chart & Get Answer';
+        alert("Connection error.");
+    }
+}
+</script>
+{% endblock %}

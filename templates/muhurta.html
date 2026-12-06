@@ -1,0 +1,45 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<section class="hero" style="padding:44px 20px 28px;">
+    <div class="container">
+        <h1 class="hero-title">Muhurta <span class="highlight">Finder</span></h1>
+        <p class="hero-subtitle">Scan the next 7 days for auspicious Tithi & Nakshatra alignments while avoiding Rahu Kaal</p>
+    </div>
+</section>
+<section style="padding:24px 20px 64px;">
+    <div class="container">
+        <div class="form-card" style="max-width:960px;">
+            <form method="POST" action="{{ url_for('muhurta') }}" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:24px;">
+                <div style="flex:1;min-width:220px;">
+                    <label for="activity"><i class="fas fa-calendar-check"></i> Select Activity</label>
+                    <select id="activity" name="activity">
+                        <option value="business" {% if activity == 'business' %}selected{% endif %}>Starting a Business / Launch</option>
+                        <option value="travel" {% if activity == 'travel' %}selected{% endif %}>Travel & Journey</option>
+                        <option value="marriage" {% if activity == 'marriage' %}selected{% endif %}>Marriage / Engagement</option>
+                        <option value="contract" {% if activity == 'contract' %}selected{% endif %}>Signing Contract / Investment</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary"><i class="fas fa-search"></i> Scan 7 Days</button>
+            </form>
+
+            <div class="planets-grid">
+                {% for w in windows %}
+                <div class="planet-card" style="border-color:{{ '#f59e0b' if w.score >= 85 else '#283552' }};">
+                    <div class="planet-header" style="justify-content:space-between;">
+                        <span class="planet-name">{{ w.date }} ({{ w.weekday[:3] }})</span>
+                        <span style="font-size:0.75rem;padding:2px 10px;border-radius:999px;background:{{ '#064e3b' if w.score >= 68 else '#1e2942' }};color:{{ '#6ee7b7' if w.score >= 68 else '#94a3b8' }};">{{ w.rating }} ({{ w.score }}%)</span>
+                    </div>
+                    <div class="planet-details">
+                        <div class="detail-item"><span class="detail-label">Tithi:</span><span class="detail-value">{{ w.tithi }}</span></div>
+                        <div class="detail-item"><span class="detail-label">Nakshatra:</span><span class="detail-value">{{ w.nakshatra }}</span></div>
+                        <div class="detail-item"><span class="detail-label">Yoga:</span><span class="detail-value">{{ w.yoga }}</span></div>
+                        <div class="detail-item"><span class="detail-label">Avoid Rahu Kaal:</span><span class="detail-value" style="color:#f87171;">{{ w.rahu_kaal }}</span></div>
+                    </div>
+                    <p style="font-size:0.82rem;color:#94a3b8;margin-top:8px;">{{ w.notes }}</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

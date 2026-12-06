@@ -1,4 +1,4 @@
-"""Vedic Astrology AI - application factory."""
+﻿"""Vedic Astrology AI - application factory."""
 
 from __future__ import annotations
 
@@ -57,7 +57,6 @@ def create_app(overrides: dict[str, Any] | None = None) -> Flask:
     store = build_store(settings.redis_url)
     app.extensions["store"] = store
     app.extensions["ai_assistant"] = _build_assistant(app, settings, store)
-
     from .web import api, pages
 
     pages.register(app)
@@ -144,3 +143,6 @@ def _register_error_handlers(app: Flask) -> None:
         if wants_json():
             return jsonify(success=False, error="Internal server error"), 500
         return render_template("index.html", error="Something went wrong. Please try again."), 500
+
+
+

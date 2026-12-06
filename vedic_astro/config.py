@@ -1,4 +1,4 @@
-"""Environment-driven configuration."""
+﻿"""Environment-driven configuration."""
 
 from __future__ import annotations
 
