@@ -40,8 +40,8 @@ function ensureRecognitionInstance() {
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRec) return null;
     recognition = new SpeechRec();
+    recognition.continuous = true;
     recognition.interimResults = true;
-    recognition.continuous = false;
     return recognition;
 }
 
@@ -102,10 +102,7 @@ function listenNextTurn() {
     rec.continuous = true;
     rec.interimResults = true;
 
-    let finalSpoken = "";
-    let lastInterim = "";
-    let silenceTimer = null;
-    let submitted = false;
+    let finalSpoken = "", lastInterim = "", silenceTimer = null, submitted = false;
     isListening = true;
     setCallState(lang === "Hindi" ? "सुन रही हूँ... पूरा प्रश्न बोलें" : "Listening... Speak your full question", "#34d399");
 
@@ -155,14 +152,12 @@ function listenNextTurn() {
 
     rec.onresult = (event) => {
         if (isSpeaking || submitted) return;
-        let rebuiltFinal = "";
-        let interim = "";
+        let rebuilt = "", interim = "";
         for (let i = 0; i < event.results.length; i++) {
             const txt = event.results[i][0].transcript;
-            if (event.results[i].isFinal) rebuiltFinal += txt + " ";
-            else interim += txt;
+            if (event.results[i].isFinal) rebuilt += txt + " "; else interim += txt;
         }
-        finalSpoken = rebuiltFinal.trim();
+        finalSpoken = rebuilt.trim();
         lastInterim = interim.trim();
         const live = (finalSpoken + " " + lastInterim).trim();
         if (live) {
@@ -186,12 +181,12 @@ function listenNextTurn() {
         isListening = false;
         if (!callActive || callMuted || isSpeaking || submitted) return;
         const spoken = (finalSpoken + " " + lastInterim).trim();
-        if (spoken) submitFullQuestion();
-        else setTimeout(listenNextTurn, 400);
+        if (spoken) submitFullQuestion(); else setTimeout(listenNextTurn, 400);
     };
 
     try { rec.start(); } catch (e) { isListening = false; setTimeout(listenNextTurn, 650); }
 }
+
 function speakCallReply(text, lang, onDone) {
     if (!callActive || !("speechSynthesis" in window)) return;
     stopMicHard();
@@ -205,33 +200,23 @@ function speakCallReply(text, lang, onDone) {
     if (v) utter.voice = v;
     utter.pitch = 1.04;
     utter.rate = lang === "Hindi" ? 0.94 : 0.97;
-
     let done = false;
     const finish = () => {
         if (done) return;
         done = true;
         clearInterval(pollTimer);
-        clearTimeout(maxTimer);
-        // Wait 850ms after speech ends so speaker room echo dissipates before opening mic
-        setTimeout(() => {
-            isSpeaking = false;
-            if (callActive && !callMuted && onDone) onDone();
-        }, 850);
-    };
-
-    utter.onend = finish;
-    utter.onerror = finish;
-    // Poll speechSynthesis.speaking so long Hindi answers finish completely before mic opens
-    const pollTimer = setInterval(() => {
-        if (!window.speechSynthesis.speaking && !window.speechSynthesis.pending) finish();
-    }, 500);
-    const maxTimer = setTimeout(finish, Math.max(8000, text.length * 140));
-    setTimeout(() => window.speechSynthesis.speak(utter), 150);
-}
-
-function toggleCallMute() {
-    callMuted = !callMuted;
 Use code with caution.
+clearTimeout(maxTimer);
+setTimeout(() => { isSpeaking = false; if (callActive && !callMuted && onDone) onDone(); }, 850);
+};
+utter.onend = finish;
+utter.onerror = finish;
+const pollTimer = setInterval(() => { if (!window.speechSynthesis.speaking && !window.speechSynthesis.pending) finish(); }, 500);
+const maxTimer = setTimeout(finish, Math.max(8000, text.length * 140));
+setTimeout(() => window.speechSynthesis.speak(utter), 150);
+}
+function toggleCallMute() {
+callMuted = !callMuted;
 const btn = document.getElementById("callMuteBtn");
 if (callMuted) { stopMicHard(); setCallState("Microphone Muted", "#fda4af"); btn.innerText = "Unmute"; }
 else { btn.innerText = "Mute"; setTimeout(listenNextTurn, 350); }
@@ -249,5 +234,3 @@ stopMicHard();
 const modal = document.getElementById("aiCallModal");
 if (modal) modal.style.display = "none";
 }
-
-
