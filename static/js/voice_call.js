@@ -55,9 +55,7 @@ function switchCallLanguage(newLang) {
     }
     isListening = false;
     if (callActive && !callMuted) {
-        const msg = newLang === "Hindi"
-            ? "नमस्ते! अब आप हिन्दी में प्रश्न पूछ सकते हैं।"
-            : "Switched to " + newLang + ". Ask your question now.";
+        const msg = newLang === "Hindi" ? "नमस्ते! अब आप हिन्दी में प्रश्न पूछ सकते हैं।" : "Switched to " + newLang + ". Ask your question now.";
         document.getElementById("callTranscriptBox").innerHTML = '<strong style="color:#34d399;">Cosmic Sage:</strong> ' + msg;
         setTimeout(() => listenNextTurn(), 450);
     }
@@ -87,7 +85,6 @@ function startKundliCall() {
     }, 1000);
     speakCallReply(welcomeText, startLang, listenNextTurn);
 }
-
 function listenNextTurn() {
     if (!callActive || callMuted || isListening) return;
     const rec = ensureRecognitionInstance();
@@ -196,8 +193,8 @@ function interruptAiSpeech() {
 function endKundliCall() {
     callActive = false; isListening = false; clearInterval(callTimer);
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    if (recognition) try { recognition.stop(); } catch (e) {}
 Use code with caution.
-if (recognition) try { recognition.stop(); } catch (e) {}
 const modal = document.getElementById("aiCallModal");
 if (modal) modal.style.display = "none";
 }
